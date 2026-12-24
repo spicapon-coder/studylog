@@ -906,24 +906,22 @@
       togglePage(p);
     };
 
-    window.togglePage = (p) => {
+window.togglePage = (p) => {
       const subject = document.getElementById('prog-subject').value;
       const wb = (data.workbooks[subject] || [])[currentWorkbookIdx];
       if (!wb) return;
       if (!wb.progress) wb.progress = {};
-      if (!wb.counts) wb.counts = {};
       const cur = getMapValue(wb.progress, p) || '';
       const next = cycle[(cycle.indexOf(cur) + 1) % cycle.length];
       if (next) {
         setMapValue(wb.progress, p, next);
-        const prevCnt = Number(getMapValue(wb.counts, p)) || 0;
-        setMapValue(wb.counts, p, prevCnt + 1);
       } else {
         setMapValue(wb.progress, p, null);
       }
       save(); renderProgress();
     };
 
+    
     window.selectWorkbook = (idx) => {
       currentWorkbookIdx = idx;
       renderProgress();
