@@ -59,71 +59,6 @@
     </div>
   </div>
 
-  <!-- ⑦ スケジュール入力・一括登録・種別追加モーダル -->
-  <div id="schedule-editor-modal" class="fixed inset-0 z-40 bg-slate-900/40 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 max-w-xl w-full p-5 shadow-xl space-y-5 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="font-bold text-slate-800 text-base">スケジュール登録・種別管理</h2>
-          <p class="text-xs text-slate-500 mt-0.5">対象日: <span id="editor-date-label" class="font-bold text-slate-700"></span></p>
-        </div>
-        <button type="button" id="close-schedule-editor" class="px-3 py-1.5 text-xs rounded-lg border border-slate-200 text-slate-600">閉じる</button>
-      </div>
-
-      <!-- ⑥ 種別追加 -->
-      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 text-xs">
-        <p class="font-bold text-slate-700">予定の種別を追加（部活・塾・外出・自由＋α）</p>
-        <div class="flex flex-wrap gap-2">
-          <input type="text" id="new-sch-type-input" placeholder="例: 習い事・試合・委員会" class="flex-1 min-w-[160px] border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white" />
-          <button type="button" id="add-sch-type-btn" class="bg-slate-800 hover:bg-slate-900 text-white font-medium px-3.5 py-1.5 rounded-lg">＋ 種別を保存</button>
-        </div>
-        <div id="sch-type-badges" class="flex flex-wrap gap-1.5 pt-1"></div>
-      </div>
-
-      <!-- 1件追加 -->
-      <form id="schedule-form" class="space-y-2.5 border border-slate-200 rounded-xl p-3.5 text-xs">
-        <p class="font-bold text-slate-700">この日に1件追加</p>
-        <div class="flex flex-wrap items-center gap-2">
-          <input type="time" id="sch-start" required class="border border-slate-200 rounded-lg px-2 py-1.5" value="16:00" />
-          <span>〜</span>
-          <input type="time" id="sch-end" required class="border border-slate-200 rounded-lg px-2 py-1.5" value="18:00" />
-          <select id="sch-type" class="sch-type-select border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white"></select>
-          <input type="text" id="sch-title" placeholder="内容（例: バスケ部）" required class="flex-1 min-w-[140px] border border-slate-200 rounded-lg px-2.5 py-1.5" />
-          <button type="submit" class="bg-sky-500 hover:bg-sky-600 text-white font-medium px-3.5 py-1.5 rounded-lg">追加</button>
-        </div>
-      </form>
-
-      <!-- 1か月分などまとめて追加 -->
-      <form id="bulk-schedule-form" class="space-y-2.5 border border-slate-200 rounded-xl p-3.5 text-xs">
-        <p class="font-bold text-slate-700">1か月分などを曜日でまとめて追加</p>
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-slate-600">期間:</span>
-          <input type="date" id="bulk-start-date" required class="border border-slate-200 rounded-lg px-2 py-1 bg-white" />
-          <span>〜</span>
-          <input type="date" id="bulk-end-date" required class="border border-slate-200 rounded-lg px-2 py-1 bg-white" />
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-slate-600">曜日:</span>
-          <label class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 px-2 py-1 rounded-lg cursor-pointer"><input type="checkbox" class="bulk-day" value="1" />月</label>
-          <label class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 px-2 py-1 rounded-lg cursor-pointer"><input type="checkbox" class="bulk-day" value="2" />火</label>
-          <label class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 px-2 py-1 rounded-lg cursor-pointer"><input type="checkbox" class="bulk-day" value="3" />水</label>
-          <label class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 px-2 py-1 rounded-lg cursor-pointer"><input type="checkbox" class="bulk-day" value="4" />木</label>
-          <label class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 px-2 py-1 rounded-lg cursor-pointer"><input type="checkbox" class="bulk-day" value="5" />金</label>
-          <label class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 px-2 py-1 rounded-lg cursor-pointer"><input type="checkbox" class="bulk-day" value="6" />土</label>
-          <label class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 px-2 py-1 rounded-lg cursor-pointer"><input type="checkbox" class="bulk-day" value="0" />日</label>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <input type="time" id="bulk-start-time" required class="border border-slate-200 rounded-lg px-2 py-1.5 bg-white" value="19:00" />
-          <span>〜</span>
-          <input type="time" id="bulk-end-time" required class="border border-slate-200 rounded-lg px-2 py-1.5 bg-white" value="20:30" />
-          <select id="bulk-type" class="sch-type-select border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white"></select>
-          <input type="text" id="bulk-title" placeholder="内容（例: 塾・数学）" required class="flex-1 min-w-[140px] border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white" />
-          <button type="submit" class="bg-emerald-500 hover:bg-emerald-600 text-white font-medium px-3.5 py-1.5 rounded-lg">まとめて追加</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- ページリセット確認モーダル -->
   <div id="reset-page-modal" class="fixed inset-0 z-40 bg-slate-900/40 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-5 shadow-xl space-y-4">
@@ -145,9 +80,9 @@
     </div>
   </div>
 
-  <!-- タスク完了 → 学習記録・進捗連動モーダル（⑪ ページ別出来具合 / ⑫ キャンセル対応） -->
+  <!-- タスク完了 → 学習記録・進捗連動モーダル -->
   <div id="complete-record-modal" class="fixed inset-0 z-40 bg-slate-900/40 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-xl space-y-4">
       <div>
         <h2 class="font-bold text-slate-800 text-base">おつかれさま！学習記録・進捗に反映しますか？</h2>
         <p class="text-xs text-slate-500 mt-1" id="comp-task-label"></p>
@@ -155,7 +90,7 @@
       <form id="complete-record-form" class="space-y-3">
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">一括の出来具合</label>
+            <label class="block text-xs font-medium text-slate-600 mb-1">出来具合</label>
             <select id="comp-rating" class="w-full border border-slate-200 rounded-lg px-2.5 py-2 text-sm bg-white">
               <option value="great">◎ バッチリ</option>
               <option value="good">◯ だいたいOK</option>
@@ -167,48 +102,32 @@
             <input type="number" id="comp-minutes" min="1" value="20" class="w-full border border-slate-200 rounded-lg px-2.5 py-2 text-sm" />
           </div>
         </div>
-
-        <!-- ⑪ ページごとの出来具合 -->
-        <div id="comp-per-page-box" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 hidden">
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-slate-700">ページごとの出来具合</span>
-            <button type="button" id="apply-bulk-rating-btn" class="text-emerald-700 hover:underline font-medium">一括値を全ページに反映</button>
-          </div>
-          <div id="comp-per-page-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
-        </div>
-
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">メモ（任意）</label>
           <input type="text" id="comp-memo" placeholder="まちがえた漢字・問題など" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" />
         </div>
-        <div class="flex flex-wrap justify-between gap-2 pt-2">
-          <button type="button" id="cancel-complete-record" class="px-3.5 py-2 text-xs rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50">キャンセル（戻す）</button>
-          <div class="flex gap-2">
-            <button type="button" id="skip-complete-record" class="px-3.5 py-2 text-xs rounded-lg border border-slate-200 text-slate-600">記録せず完了だけ</button>
-            <button type="submit" class="px-4 py-2 text-xs rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-medium">記録と進捗に反映</button>
-          </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="skip-complete-record" class="px-3.5 py-2 text-xs rounded-lg border border-slate-200 text-slate-600">記録せず完了だけ</button>
+          <button type="submit" class="px-4 py-2 text-xs rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-medium">記録と進捗に反映</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ④＆⑩ カウントダウン管理（追加・編集・表示選択）モーダル -->
+  <!-- ④ カウントダウン設定モーダル -->
   <div id="countdown-modal" class="fixed inset-0 z-40 bg-slate-900/40 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <h2 class="font-bold text-slate-800 text-base">カウントダウン管理（テスト・検定・模試）</h2>
-          <p class="text-xs text-slate-500 mt-0.5">追加・修正・表示選択ができます。</p>
+          <p class="text-xs text-slate-500 mt-0.5">表示したいものにチェックを入れるとバーに表示されます。</p>
         </div>
         <button type="button" id="close-countdown-modal" class="text-xs px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600">閉じる</button>
       </div>
       <form id="countdown-form" class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
         <input type="text" id="cd-title" placeholder="例: 学年末テスト / 漢検3級" required class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
         <input type="date" id="cd-date" required class="border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
-        <div class="flex gap-1.5">
-          <button type="submit" id="cd-submit-btn" class="flex-1 bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-medium rounded-lg px-3 py-1.5">＋ 追加</button>
-          <button type="button" id="cd-cancel-edit-btn" class="hidden border border-slate-200 bg-white text-slate-600 text-xs rounded-lg px-2.5 py-1.5">解除</button>
-        </div>
+        <button type="submit" class="bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-medium rounded-lg px-3 py-1.5">＋ 追加</button>
       </form>
       <div id="countdown-manage-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
     </div>
@@ -218,12 +137,12 @@
     <!-- トースト通知 -->
     <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-800 text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium"></div>
 
-    <!-- カウントダウンバー -->
+    <!-- ④ カウントダウンバー（表示/非表示切替＆複数選択） -->
     <section class="bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2" id="countdown-chips"></div>
         <div class="flex items-center gap-2 text-xs">
-          <button type="button" id="open-countdown-modal" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 font-medium text-slate-700">追加・修正</button>
+          <button type="button" id="open-countdown-modal" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 font-medium text-slate-700">目標を追加・選択</button>
           <button type="button" id="toggle-countdown-bar" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-medium text-slate-600">非表示</button>
         </div>
       </div>
@@ -256,29 +175,72 @@
       </div>
     </div>
 
-    <!-- タブ1: 今日の予定（⑦ 入力は別モーダルへ分離してスッキリ） -->
+    <!-- タブ1: 今日の予定 -->
     <section id="tab-today" class="space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="font-bold text-slate-800 flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
-              スケジュール＆カレンダー
+              1日のスケジュール（部活・塾・外出）
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">日付をタップすると予定を確認できます（テスト日も連動表示）</p>
+            <p class="text-xs text-slate-500 mt-0.5">日付を切り替えて予定を確認できます</p>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <!-- 日付ナビゲーション -->
+          <div class="flex items-center gap-1.5 text-xs">
             <button type="button" id="sch-prev-day" class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 font-bold">◀</button>
             <input type="date" id="sch-view-date" class="border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold text-slate-700" />
             <button type="button" id="sch-today-btn" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-medium text-slate-700">今日</button>
             <button type="button" id="sch-next-day" class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 font-bold">▶</button>
-            <button type="button" id="open-schedule-editor" class="ml-1 px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white font-medium">＋ 予定を登録・編集</button>
           </div>
         </div>
 
+        <!-- 1件追加フォーム（① 種別追加対応） -->
+        <form id="schedule-form" class="flex flex-wrap items-center gap-2">
+          <input type="time" id="sch-start" required class="border border-slate-200 rounded-lg px-2 py-1 text-xs" value="16:00" />
+          <span class="text-xs text-slate-400">〜</span>
+          <input type="time" id="sch-end" required class="border border-slate-200 rounded-lg px-2 py-1 text-xs" value="18:00" />
+          <select id="sch-type" class="sch-type-select border border-slate-200 rounded-lg px-2 py-1 text-xs bg-white"></select>
+          <input type="text" id="new-sch-type-input" placeholder="種別を追加（例: 習い事）" class="border border-slate-200 rounded-lg px-2 py-1 text-xs w-36" />
+          <button type="button" id="add-sch-type-btn" class="border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-medium px-2.5 py-1 rounded-lg">＋種別</button>
+          <input type="text" id="sch-title" placeholder="内容（例: バスケ部）" required class="border border-slate-200 rounded-lg px-2.5 py-1 text-xs w-36" />
+          <button type="submit" class="bg-sky-500 hover:bg-sky-600 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition">この日に追加</button>
+        </form>
+
+        <!-- 1か月分などまとめて追加（折りたたみ） -->
+        <details class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs">
+          <summary class="cursor-pointer font-bold text-slate-700 select-none">＋ 1か月分などを曜日でまとめて登録する</summary>
+          <form id="bulk-schedule-form" class="mt-3 space-y-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-slate-600 font-medium">期間：</span>
+              <input type="date" id="bulk-start-date" required class="border border-slate-200 rounded-lg px-2 py-1 bg-white" />
+              <span>〜</span>
+              <input type="date" id="bulk-end-date" required class="border border-slate-200 rounded-lg px-2 py-1 bg-white" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-slate-600 font-medium">曜日：</span>
+              <label class="inline-flex items-center gap-1 bg-white border border-slate-200 px-2 py-1 rounded-lg cursor-pointer"><input type="checkbox" class="bulk-day" value="1" />月</label>
+              <label class="inline-flex items-center gap-1 bg-white border border-slate-200 px-2 py-1 rounded-lg cursor-pointer"><input type="checkbox" class="bulk-day" value="2" />火</label>
+              <label class="inline-flex items-center gap-1 bg-white border border-slate-200 px-2 py-1 rounded-lg cursor-pointer"><input type="checkbox" class="bulk-day" value="3" />水</label>
+              <label class="inline-flex items-center gap-1 bg-white border border-slate-200 px-2 py-1 rounded-lg cursor-pointer"><input type="checkbox" class="bulk-day" value="4" />木</label>
+              <label class="inline-flex items-center gap-1 bg-white border border-slate-200 px-2 py-1 rounded-lg cursor-pointer"><input type="checkbox" class="bulk-day" value="5" />金</label>
+              <label class="inline-flex items-center gap-1 bg-white border border-slate-200 px-2 py-1 rounded-lg cursor-pointer"><input type="checkbox" class="bulk-day" value="6" />土</label>
+              <label class="inline-flex items-center gap-1 bg-white border border-slate-200 px-2 py-1 rounded-lg cursor-pointer"><input type="checkbox" class="bulk-day" value="0" />日</label>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="time" id="bulk-start-time" required class="border border-slate-200 rounded-lg px-2 py-1 bg-white" value="19:00" />
+              <span>〜</span>
+              <input type="time" id="bulk-end-time" required class="border border-slate-200 rounded-lg px-2 py-1 bg-white" value="20:30" />
+              <select id="bulk-type" class="sch-type-select border border-slate-200 rounded-lg px-2 py-1 bg-white"></select>
+              <input type="text" id="bulk-title" placeholder="内容（例: 塾・数学）" required class="border border-slate-200 rounded-lg px-2.5 py-1 bg-white w-40" />
+              <button type="submit" class="bg-emerald-500 hover:bg-emerald-600 text-white font-medium px-3.5 py-1.5 rounded-lg transition">まとめて追加</button>
+            </div>
+          </form>
+        </details>
+
         <div id="schedule-list" class="flex flex-wrap gap-2"></div>
 
-        <!-- ⑧ カレンダー（スケジュール＋テスト予定連動） -->
+        <!-- ② 1か月カレンダー表示 -->
         <div class="border-t border-slate-100 pt-4 space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="font-bold text-sm text-slate-800" id="calendar-month-label">2026年12月</h3>
@@ -294,9 +256,9 @@
         </div>
       </div>
 
-      <!-- ⑨ タスク追加（ワーク選択時はタイトル任意・連動情報と一体化） -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-        <form id="task-form" class="space-y-2.5">
+      <!-- ③ タスク追加（ワーク・ページ連動を2行目に整理して二度手間感を軽減） -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+        <form id="task-form" class="space-y-2">
           <div class="flex flex-wrap items-center gap-2">
             <select id="task-subject" class="border border-slate-200 rounded-lg px-2.5 py-2 text-sm bg-white">
               <option value="宿題">宿題</option>
@@ -307,8 +269,7 @@
               <option value="理科">理科</option>
               <option value="社会">社会</option>
             </select>
-            <select id="task-workbook" class="border border-slate-200 rounded-lg px-2.5 py-2 text-sm bg-white text-slate-700"></select>
-            <input type="text" id="task-pages" placeholder="ページ（例: 12-14）" class="w-32 border border-slate-200 rounded-lg px-2.5 py-2 text-sm" />
+            <input type="text" id="task-title" placeholder="今日のタスク（例: 漢字のワーク P.12〜14）" required class="flex-1 min-w-[200px] border border-slate-200 rounded-lg px-3 py-2 text-sm" />
             <select id="task-status" class="border border-slate-200 rounded-lg px-2.5 py-2 text-sm bg-white">
               <option value="todo">未着手</option>
               <option value="doing">取り組み中</option>
@@ -316,8 +277,11 @@
             </select>
             <button type="submit" class="bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-medium px-4 py-2 rounded-lg transition">＋ タスク追加</button>
           </div>
-          <div id="task-free-title-wrap" class="flex items-center gap-2 text-xs">
-            <input type="text" id="task-title" placeholder="フリー内容（ワーク未選択のとき必須 / ワーク選択時は空欄でもOK）" class="flex-1 border border-slate-200 rounded-lg px-3 py-1.5 bg-slate-50" />
+          <div class="flex flex-wrap items-center gap-2 text-xs bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2">
+            <span class="font-medium text-slate-500">進捗連動（任意）:</span>
+            <select id="task-workbook" class="border border-slate-200 rounded-lg px-2.5 py-1 bg-white text-slate-700"></select>
+            <input type="text" id="task-pages" placeholder="ページ（例: 12-14）" class="w-32 border border-slate-200 rounded-lg px-2.5 py-1 bg-white" />
+            <span class="text-[11px] text-slate-400">※ 完了時に学習記録と回数へ反映できます</span>
           </div>
         </form>
       </div>
@@ -481,7 +445,7 @@
       </div>
     </section>
 
-    <!-- タブ4: イベント／プロジェクト -->
+    <!-- ⑤ タブ4: イベント／プロジェクト -->
     <section id="tab-events" class="hidden space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
         <div>
@@ -585,8 +549,7 @@
     let currentProjectIdx = 0;
     let resetMode = false;
     let pendingResetPage = null;
-    let pendingCompleteContext = null; // { source: 'task'|'project', task, prevStatus, prevDone, itemId }
-    let editingCountdownId = null;
+    let pendingCompleteTask = null;
     let selectedScheduleDate = todayYMD;
     let calendarMonthDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), 1);
     let saveTimer = null;
@@ -732,7 +695,7 @@
       roomModal.classList.remove('flex');
     });
 
-    // ④＆⑩ カウントダウン（追加・修正・表示選択）
+    // ④ カウントダウン
     function calcDaysLeft(dateStr) {
       const target = new Date(dateStr + 'T00:00:00');
       const now = new Date();
@@ -771,24 +734,6 @@
       }).join('');
     }
 
-    function resetCountdownForm() {
-      editingCountdownId = null;
-      document.getElementById('cd-title').value = '';
-      document.getElementById('cd-date').value = todayYMD;
-      document.getElementById('cd-submit-btn').textContent = '＋ 追加';
-      document.getElementById('cd-cancel-edit-btn').classList.add('hidden');
-    }
-
-    window.startEditCountdown = (id) => {
-      const item = (data.countdowns || []).find(c => c.id === id);
-      if (!item) return;
-      editingCountdownId = id;
-      document.getElementById('cd-title').value = item.title;
-      document.getElementById('cd-date').value = item.date;
-      document.getElementById('cd-submit-btn').textContent = '更新';
-      document.getElementById('cd-cancel-edit-btn').classList.remove('hidden');
-    };
-
     function renderCountdownManageList() {
       const box = document.getElementById('countdown-manage-list');
       const list = data.countdowns || [];
@@ -799,10 +744,7 @@
             <span class="font-bold text-slate-800">${c.title}</span>
             <span class="text-slate-500">(${c.date})</span>
           </label>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="startEditCountdown(${c.id})" class="text-sky-600 hover:text-sky-800 font-medium">編集</button>
-            <button type="button" onclick="deleteCountdown(${c.id})" class="text-rose-500 hover:text-rose-700 font-medium">削除</button>
-          </div>
+          <button type="button" onclick="deleteCountdown(${c.id})" class="text-rose-500 hover:text-rose-700 font-medium">削除</button>
         </div>
       `).join('') : '<p class="text-xs text-slate-400">登録された目標はありません</p>';
     }
@@ -811,17 +753,15 @@
       const item = (data.countdowns || []).find(c => c.id === id);
       if (!item) return;
       item.visible = checked;
-      save(); renderCountdowns(); renderCalendar();
+      save(); renderCountdowns();
     };
     window.deleteCountdown = (id) => {
       data.countdowns = (data.countdowns || []).filter(c => c.id !== id);
-      if (editingCountdownId === id) resetCountdownForm();
-      save(); renderCountdowns(); renderCountdownManageList(); renderCalendar();
+      save(); renderCountdowns(); renderCountdownManageList();
     };
 
     const cdModal = document.getElementById('countdown-modal');
     document.getElementById('open-countdown-modal').addEventListener('click', () => {
-      resetCountdownForm();
       renderCountdownManageList();
       cdModal.classList.remove('hidden');
       cdModal.classList.add('flex');
@@ -830,25 +770,21 @@
       cdModal.classList.add('hidden');
       cdModal.classList.remove('flex');
     });
-    document.getElementById('cd-cancel-edit-btn').addEventListener('click', resetCountdownForm);
     document.getElementById('toggle-countdown-bar').addEventListener('click', () => {
       data.countdownVisible = !data.countdownVisible;
       save(); renderCountdowns();
     });
     document.getElementById('countdown-form').addEventListener('submit', e => {
       e.preventDefault();
-      const title = document.getElementById('cd-title').value.trim();
-      const date = document.getElementById('cd-date').value;
-      if (editingCountdownId !== null) {
-        const item = (data.countdowns || []).find(c => c.id === editingCountdownId);
-        if (item) { item.title = title; item.date = date; }
-        showToast('カウントダウンを更新しました');
-      } else {
-        data.countdowns.push({ id: Date.now(), title, date, visible: true });
-        showToast('カウントダウンを追加しました');
-      }
-      resetCountdownForm();
-      save(); renderCountdowns(); renderCountdownManageList(); renderCalendar();
+      data.countdowns.push({
+        id: Date.now(),
+        title: document.getElementById('cd-title').value.trim(),
+        date: document.getElementById('cd-date').value,
+        visible: true
+      });
+      document.getElementById('cd-title').value = '';
+      save(); renderCountdowns(); renderCountdownManageList();
+      showToast('カウントダウンを追加しました');
     });
 
     // 日付パース＆統計
@@ -909,7 +845,7 @@
       });
     });
 
-    // ⑥ スケジュール種別追加＆表示
+    // ① スケジュール種別（動的な追加対応）
     const extraPalette = [
       { style: 'bg-teal-50 text-teal-700 border-teal-200', dot: 'bg-teal-500' },
       { style: 'bg-rose-50 text-rose-700 border-rose-200', dot: 'bg-rose-500' },
@@ -928,14 +864,6 @@
         sel.innerHTML = html;
         if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
       });
-      const badges = document.getElementById('sch-type-badges');
-      if (badges) {
-        badges.innerHTML = (data.scheduleTypes || []).map(t => `
-          <span class="inline-flex items-center gap-1 border rounded-full px-2.5 py-0.5 text-[11px] font-medium ${t.style}">
-            <span class="w-1.5 h-1.5 rounded-full ${t.dot}"></span>${t.label}
-          </span>
-        `).join('');
-      }
     }
 
     document.getElementById('add-sch-type-btn').addEventListener('click', () => {
@@ -945,7 +873,6 @@
       const existing = (data.scheduleTypes || []).find(t => t.label === label);
       if (existing) {
         document.getElementById('sch-type').value = existing.key;
-        document.getElementById('bulk-type').value = existing.key;
         input.value = '';
         showToast(`「${label}」を選択しました`);
         return;
@@ -961,20 +888,7 @@
       showToast(`種別「${label}」を追加しました`);
     });
 
-    // ⑦ スケジュール編集モーダル
-    const schEditorModal = document.getElementById('schedule-editor-modal');
-    document.getElementById('open-schedule-editor').addEventListener('click', () => {
-      document.getElementById('editor-date-label').textContent = selectedScheduleDate;
-      renderScheduleTypeSelects();
-      schEditorModal.classList.remove('hidden');
-      schEditorModal.classList.add('flex');
-    });
-    document.getElementById('close-schedule-editor').addEventListener('click', () => {
-      schEditorModal.classList.add('hidden');
-      schEditorModal.classList.remove('flex');
-    });
-
-    // ⑧ スケジュール＆カレンダー（テスト予定連動）
+    // ② スケジュール＆1か月カレンダー
     const schViewDateInput = document.getElementById('sch-view-date');
     schViewDateInput.value = selectedScheduleDate;
     document.getElementById('bulk-start-date').value = todayYMD;
@@ -985,8 +899,6 @@
     function setSelectedScheduleDate(ymd) {
       selectedScheduleDate = ymd;
       schViewDateInput.value = ymd;
-      const lbl = document.getElementById('editor-date-label');
-      if (lbl) lbl.textContent = ymd;
       const d = new Date(ymd + 'T00:00:00');
       calendarMonthDate = new Date(d.getFullYear(), d.getMonth(), 1);
       renderSchedules();
@@ -1020,16 +932,7 @@
       const box = document.getElementById('schedule-list');
       const filtered = (data.schedules || []).filter(s => (s.date || todayYMD) === selectedScheduleDate);
       const sorted = [...filtered].sort((a, b) => a.start.localeCompare(b.start));
-      const exams = (data.countdowns || []).filter(c => c.date === selectedScheduleDate);
-
-      const examHtml = exams.map(c => `
-        <div class="inline-flex items-center gap-1.5 border border-indigo-200 bg-indigo-50 text-indigo-700 rounded-xl px-3 py-1.5 text-xs font-bold">
-          <span>テスト・目標</span>
-          <span>${c.title}</span>
-        </div>
-      `).join('');
-
-      const schHtml = sorted.map(s => {
+      box.innerHTML = sorted.length ? sorted.map(s => {
         const meta = getScheduleTypeMeta(s.type);
         return `
           <div class="inline-flex items-center gap-2 border rounded-xl px-3 py-1.5 text-xs font-medium ${meta.style}">
@@ -1039,9 +942,7 @@
             <button onclick="deleteSchedule(${s.id})" class="opacity-60 hover:opacity-100 ml-1">×</button>
           </div>
         `;
-      }).join('');
-
-      box.innerHTML = (examHtml + schHtml) || `<p class="text-xs text-slate-400">${selectedScheduleDate} の予定はまだ入っていません</p>`;
+      }).join('') : `<p class="text-xs text-slate-400">${selectedScheduleDate} の予定はまだ入っていません</p>`;
     }
 
     function renderCalendar() {
@@ -1060,30 +961,21 @@
         mapByDate[key].push(s);
       });
 
-      const examByDate = {};
-      (data.countdowns || []).forEach(c => {
-        if (!c.date) return;
-        if (!examByDate[c.date]) examByDate[c.date] = [];
-        examByDate[c.date].push(c);
-      });
-
       const cells = [];
-      for (let i = 0; i < firstDay; i++) cells.push('<div class="h-16 rounded-lg bg-slate-50/60"></div>');
-
+      for (let i = 0; i < firstDay; i++) {
+        cells.push('<div class="h-16 rounded-lg bg-slate-50/60"></div>');
+      }
       for (let day = 1; day <= lastDate; day++) {
         const ymd = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const items = mapByDate[ymd] || [];
-        const exams = examByDate[ymd] || [];
         const isSelected = ymd === selectedScheduleDate;
         const isToday = ymd === todayYMD;
         const dots = items.slice(0, 3).map(it => `<span class="w-1.5 h-1.5 rounded-full ${getScheduleTypeMeta(it.type).dot} inline-block"></span>`).join('');
-        const examBadge = exams.length ? `<span class="text-[9px] bg-indigo-100 text-indigo-700 font-bold px-1 rounded truncate">${exams[0].title}</span>` : '';
-
         cells.push(`
           <button type="button" onclick="setSelectedScheduleDate('${ymd}')" class="h-16 rounded-lg border p-1 text-left flex flex-col justify-between transition ${isSelected ? 'border-emerald-500 bg-emerald-50/60 ring-1 ring-emerald-500' : 'border-slate-200 bg-white hover:bg-slate-50'}">
-            <div class="flex items-center justify-between gap-1">
+            <div class="flex items-center justify-between">
               <span class="font-bold ${isToday ? 'text-emerald-600' : 'text-slate-700'}">${day}</span>
-              ${examBadge}
+              ${items.length > 0 ? `<span class="text-[10px] text-slate-400">${items.length}</span>` : ''}
             </div>
             <div class="flex items-center gap-1 truncate">
               ${dots}
@@ -1126,8 +1018,10 @@
       }
       const startD = new Date(startDateStr + 'T00:00:00');
       const endD = new Date(endDateStr + 'T00:00:00');
-      if (startD > endD) { showToast('開始日は終了日より前にしてください'); return; }
-
+      if (startD > endD) {
+        showToast('開始日は終了日より前にしてください');
+        return;
+      }
       const startTime = document.getElementById('bulk-start-time').value;
       const endTime = document.getElementById('bulk-end-time').value;
       const type = document.getElementById('bulk-type').value;
@@ -1147,30 +1041,14 @@
       showToast(`${added}件の予定をまとめて追加しました！`);
     });
 
-    // ⑨ タスク追加（ワーク選択時はタイトル任意・連動情報と一体化）
+    // タスク ↔ ワーク連動
     function syncTaskWorkbooks() {
       const subject = document.getElementById('task-subject').value;
       const wbs = data.workbooks[subject] || [];
       const select = document.getElementById('task-workbook');
-      select.innerHTML = `<option value="">フリー入力（ワークなし）</option>` +
-        wbs.map(w => `<option value="${w.name}">${w.name}</option>`).join('');
-      updateTaskTitleRequirement();
+      select.innerHTML = `<option value="">ワーク連動なし</option>` + wbs.map(w => `<option value="${w.name}">${w.name}</option>`).join('');
     }
-
-    function updateTaskTitleRequirement() {
-      const wbVal = document.getElementById('task-workbook').value;
-      const titleInput = document.getElementById('task-title');
-      if (wbVal) {
-        titleInput.required = false;
-        titleInput.placeholder = `任意（空欄なら「${wbVal}」で自動作成）`;
-      } else {
-        titleInput.required = true;
-        titleInput.placeholder = 'フリー内容（例: 数学プリント 1枚）';
-      }
-    }
-
     document.getElementById('task-subject').addEventListener('change', syncTaskWorkbooks);
-    document.getElementById('task-workbook').addEventListener('change', updateTaskTitleRequirement);
 
     const subjectColor = {
       '宿題': 'bg-pink-100 text-pink-700',
@@ -1220,87 +1098,37 @@
       });
     });
 
-    // ⑪＆⑫ 完了連動モーダル
     const completeModal = document.getElementById('complete-record-modal');
-    function openCompleteModal(ctx) {
-      pendingCompleteContext = ctx;
-      const { subject, workbook, pages } = ctx.payload;
-      document.getElementById('comp-task-label').textContent = `${subject} / ${workbook} P.${pages}`;
+    function openCompleteModal(task) {
+      pendingCompleteTask = task;
+      document.getElementById('comp-task-label').textContent = `${task.subject} / ${task.workbook} P.${task.pages}`;
       document.getElementById('comp-rating').value = 'great';
       document.getElementById('comp-minutes').value = 20;
       document.getElementById('comp-memo').value = '';
-
-      const pageList = parsePages(pages);
-      const box = document.getElementById('comp-per-page-box');
-      const listEl = document.getElementById('comp-per-page-list');
-      if (pageList.length > 1) {
-        box.classList.remove('hidden');
-        listEl.innerHTML = pageList.map(p => `
-          <div class="flex items-center justify-between gap-1 bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs">
-            <span class="font-bold text-slate-700">P.${p}</span>
-            <select data-page="${p}" class="comp-page-rating border border-slate-200 rounded px-1.5 py-0.5 bg-white">
-              <option value="great">◎</option>
-              <option value="good">◯</option>
-              <option value="hard">△</option>
-            </select>
-          </div>
-        `).join('');
-      } else {
-        box.classList.add('hidden');
-        listEl.innerHTML = '';
-      }
-
       completeModal.classList.remove('hidden');
       completeModal.classList.add('flex');
     }
-
     function closeCompleteModal() {
-      pendingCompleteContext = null;
+      pendingCompleteTask = null;
       completeModal.classList.add('hidden');
       completeModal.classList.remove('flex');
     }
-
-    document.getElementById('apply-bulk-rating-btn').addEventListener('click', () => {
-      const bulk = document.getElementById('comp-rating').value;
-      document.querySelectorAll('.comp-page-rating').forEach(sel => { sel.value = bulk; });
-    });
-
-    // ⑫ キャンセル（元の状態に戻す）
-    document.getElementById('cancel-complete-record').addEventListener('click', () => {
-      if (!pendingCompleteContext) return;
-      if (pendingCompleteContext.source === 'task') {
-        const t = data.tasks.find(x => x.id === pendingCompleteContext.taskId);
-        if (t) t.status = pendingCompleteContext.prevStatus;
-        save(); renderTasks();
-      } else if (pendingCompleteContext.source === 'project') {
-        const proj = data.projects[currentProjectIdx];
-        const item = proj?.items.find(x => x.id === pendingCompleteContext.itemId);
-        if (item) item.done = pendingCompleteContext.prevDone;
-        save(); renderProjects();
-      }
-      closeCompleteModal();
-      showToast('完了操作をキャンセルしました');
-    });
-
     document.getElementById('skip-complete-record').addEventListener('click', () => {
       closeCompleteModal();
       showToast('タスクを完了しました');
     });
-
     document.getElementById('complete-record-form').addEventListener('submit', e => {
       e.preventDefault();
-      if (!pendingCompleteContext) return;
-      const { subject, workbook, pages } = pendingCompleteContext.payload;
-      const bulkRating = document.getElementById('comp-rating').value;
-      const minutes = Number(document.getElementById('comp-minutes').value) || 0;
-      const memo = document.getElementById('comp-memo').value.trim();
-
-      const perPageMap = {};
-      document.querySelectorAll('.comp-page-rating').forEach(sel => {
-        perPageMap[Number(sel.dataset.page)] = sel.value;
+      if (!pendingCompleteTask) return;
+      const t = pendingCompleteTask;
+      addRecordAndApplyProgress({
+        subject: t.subject,
+        workbook: t.workbook,
+        pages: t.pages,
+        rating: document.getElementById('comp-rating').value,
+        minutes: Number(document.getElementById('comp-minutes').value) || 0,
+        memo: document.getElementById('comp-memo').value.trim()
       });
-
-      addRecordAndApplyProgress({ subject, workbook, pages, rating: bulkRating, perPageRatings: perPageMap, minutes, memo });
       closeCompleteModal();
       showToast('学習記録とワーク進捗にも反映しました！');
     });
@@ -1308,15 +1136,12 @@
     window.moveTask = (id, status) => {
       const t = data.tasks.find(x => x.id === id);
       if (!t) return;
-      const prevStatus = t.status;
+      const wasDone = t.status === 'done';
       t.status = status;
       save(); renderTasks();
-      if (status === 'done' && prevStatus !== 'done') {
-        if (t.workbook && t.pages) {
-          openCompleteModal({ source: 'task', taskId: t.id, prevStatus, payload: { subject: t.subject, workbook: t.workbook, pages: t.pages } });
-        } else {
-          showToast('おつかれさま！タスクを1つ完了しました 🎉');
-        }
+      if (status === 'done' && !wasDone) {
+        if (t.workbook && t.pages) openCompleteModal(t);
+        else showToast('おつかれさま！タスクを1つ完了しました 🎉');
       }
     };
 
@@ -1327,17 +1152,12 @@
 
     document.getElementById('task-form').addEventListener('submit', e => {
       e.preventDefault();
-      const subject = document.getElementById('task-subject').value;
       const workbook = document.getElementById('task-workbook').value;
       const pages = document.getElementById('task-pages').value.trim();
-      const rawTitle = document.getElementById('task-title').value.trim();
-      const title = rawTitle || (workbook ? `${workbook}${pages ? ` P.${pages}` : ''}` : '');
-      if (!title) return;
-
       data.tasks.push({
         id: Date.now(),
-        subject,
-        title,
+        subject: document.getElementById('task-subject').value,
+        title: document.getElementById('task-title').value.trim(),
         status: document.getElementById('task-status').value,
         workbook: workbook || '',
         pages: workbook ? pages : ''
@@ -1386,7 +1206,7 @@
       }
     }
 
-    function addRecordAndApplyProgress({ subject, workbook, pages, rating, perPageRatings = {}, minutes, memo }) {
+    function addRecordAndApplyProgress({ subject, workbook, pages, rating, minutes, memo }) {
       data.records.unshift({
         id: Date.now(),
         date: new Date().toLocaleDateString('ja-JP'),
@@ -1399,8 +1219,7 @@
         if (!wb.progress) wb.progress = {};
         if (!wb.counts) wb.counts = {};
         parsePages(pages).forEach(p => {
-          const pRating = perPageRatings[p] || rating;
-          setMapValue(wb.progress, p, pRating);
+          setMapValue(wb.progress, p, rating);
           const prevCnt = Number(getMapValue(wb.counts, p)) || 0;
           setMapValue(wb.counts, p, prevCnt + 1);
           if (p > wb.totalPages) wb.totalPages = Math.min(p, 300);
@@ -1598,7 +1417,7 @@
       showToast('ワークを削除しました');
     });
 
-    // イベント／プロジェクト管理
+    // ⑤ イベント／プロジェクト管理
     document.getElementById('create-project-form').addEventListener('submit', e => {
       e.preventDefault();
       data.projects.push({
@@ -1615,24 +1434,14 @@
 
     window.selectProject = (idx) => { currentProjectIdx = idx; renderProjects(); };
 
-    window.syncProjectWorkbooks = () => {
-      const sub = document.getElementById('proj-item-subject')?.value;
-      const sel = document.getElementById('proj-item-wb');
-      if (!sub || !sel) return;
-      const wbs = data.workbooks[sub] || [];
-      sel.innerHTML = `<option value="">ワーク連動なし</option>` + wbs.map(w => `<option value="${w.name}">${w.name}</option>`).join('');
-    };
-
     window.addProjectItem = (e) => {
       e.preventDefault();
       const proj = data.projects[currentProjectIdx];
       if (!proj) return;
       const subject = document.getElementById('proj-item-subject').value;
+      const title = document.getElementById('proj-item-title').value.trim();
       const workbook = document.getElementById('proj-item-wb').value;
       const pages = document.getElementById('proj-item-pages').value.trim();
-      const rawTitle = document.getElementById('proj-item-title').value.trim();
-      const title = rawTitle || (workbook ? `${workbook}${pages ? ` P.${pages}` : ''}` : '');
-      if (!title) return;
       proj.items.push({ id: Date.now(), subject, title, workbook, pages, done: false });
       save(); renderProjects();
     };
@@ -1642,11 +1451,11 @@
       if (!proj) return;
       const item = proj.items.find(x => x.id === itemId);
       if (!item) return;
-      const prevDone = item.done;
+      const wasDone = item.done;
       item.done = !item.done;
       save(); renderProjects();
-      if (!prevDone && item.done && item.workbook && item.pages) {
-        openCompleteModal({ source: 'project', itemId: item.id, prevDone, payload: { subject: item.subject, workbook: item.workbook, pages: item.pages } });
+      if (!wasDone && item.done && item.workbook && item.pages) {
+        openCompleteModal({ subject: item.subject, workbook: item.workbook, pages: item.pages });
       }
     };
 
@@ -1687,7 +1496,7 @@
       const subjectOptions = ['宿題', '漢検', '英語', '数学', '国語', '理科', '社会']
         .map(s => `<option value="${s}">${s}</option>`).join('');
       const wbOptions = `<option value="">ワーク連動なし</option>` +
-        (data.workbooks['宿題'] || []).map(w => `<option value="${w.name}">${w.name}</option>`).join('');
+        (data.workbooks['国語'] || []).map(w => `<option value="${w.name}">${w.name}</option>`).join('');
 
       detail.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50/60 border border-indigo-100 rounded-xl px-4 py-3 text-xs">
@@ -1709,10 +1518,10 @@
         </div>
 
         <form onsubmit="addProjectItem(event)" class="flex flex-wrap items-center gap-2 text-xs">
-          <select id="proj-item-subject" onchange="syncProjectWorkbooks()" class="border border-slate-200 rounded-lg px-2 py-1.5 bg-white">${subjectOptions}</select>
+          <select id="proj-item-subject" class="border border-slate-200 rounded-lg px-2 py-1.5 bg-white">${subjectOptions}</select>
+          <input type="text" id="proj-item-title" placeholder="課題内容（例: 数学 ワーク範囲）" required class="flex-1 min-w-[160px] border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white" />
           <select id="proj-item-wb" class="border border-slate-200 rounded-lg px-2 py-1.5 bg-white">${wbOptions}</select>
           <input type="text" id="proj-item-pages" placeholder="P.例: 10-15" class="w-24 border border-slate-200 rounded-lg px-2 py-1.5 bg-white" />
-          <input type="text" id="proj-item-title" placeholder="任意（空欄ならワーク名で作成）" class="flex-1 min-w-[160px] border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white" />
           <button type="submit" class="bg-emerald-500 hover:bg-emerald-600 text-white font-medium px-3 py-1.5 rounded-lg">＋ 追加</button>
         </form>
 
@@ -1730,7 +1539,6 @@
           `).join('') : '<p class="text-xs text-slate-400 p-4 text-center">まだ課題項目がありません</p>'}
         </div>
       `;
-      syncProjectWorkbooks();
     }
 
     function renderAll() {
