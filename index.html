@@ -906,7 +906,7 @@
       togglePage(p);
     };
 
-window.togglePage = (p) => {
+    window.togglePage = (p) => {
       const subject = document.getElementById('prog-subject').value;
       const wb = (data.workbooks[subject] || [])[currentWorkbookIdx];
       if (!wb) return;
