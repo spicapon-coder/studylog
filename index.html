@@ -536,9 +536,15 @@
     <!-- タブ2: テスト・課題 -->
     <section id="tab-events" class="hidden space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-        <div>
-          <h2 class="font-bold text-lg text-slate-800">テスト・課題管理</h2>
-          <p class="text-sm text-slate-500 mt-0.5">ワークと範囲（例: 1-5）を登録すると、下に範囲だけの進捗マスが表示されます。タップで「ワークの進捗」と連動します。</p>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-lg text-slate-800">テスト・課題管理</h2>
+            <p class="text-sm text-slate-500 mt-0.5">ミニマスをタップすると「ワークの進捗・回数」と双方向で連動します。右クリックでリセット。</p>
+          </div>
+          <label class="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2 text-sm font-medium text-emerald-900 cursor-pointer">
+            <input type="checkbox" id="proj-log-records-toggle" checked />
+            <span>ミニマス操作で学習記録も残す</span>
+          </label>
         </div>
 
         <form id="create-project-form" class="flex flex-wrap items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-sm">
@@ -607,16 +613,13 @@
 
       <div id="subtab-progress" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-3">
-            <div>
-              <h2 class="font-bold text-lg text-slate-800">ワークの進捗（習熟度マップ）</h2>
-              <p class="text-sm text-slate-500 mt-0.5">タップで習熟度を切替。右クリックまたはリセットモードで戻せます。</p>
-            </div>
+          <div>
+            <h2 class="font-bold text-lg text-slate-800">ワークの進捗（習熟度マップ）</h2>
+            <p class="text-sm text-slate-500 mt-0.5">タップで習熟度を切替。右クリックまたはリセットモードで戻せます。</p>
           </div>
           <button type="button" id="toggle-reset-mode" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-700">回数リセットモード: OFF</button>
         </div>
 
-        <!-- 教科セレクターを見やすいバーとして配置 -->
         <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
           <div class="flex items-center gap-2.5">
             <label for="prog-subject" class="text-sm font-bold text-slate-700">教科を選択:</label>
@@ -634,12 +637,8 @@
           <input type="number" id="new-wb-pages" min="1" max="300" value="30" required class="border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white w-24 text-center" />
           <span class="text-slate-600">マス</span>
           <select id="new-wb-preset" class="border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-slate-700">
-            <option value="page">P.1</option>
-            <option value="number">1（数字のみ）</option>
-            <option value="round">第1回</option>
-            <option value="no">No.1</option>
-            <option value="unit">Unit 1</option>
-            <option value="question">問1</option>
+            <option value="page">P.1</option><option value="number">1（数字のみ）</option><option value="round">第1回</option>
+            <option value="no">No.1</option><option value="unit">Unit 1</option><option value="question">問1</option>
           </select>
           <button type="submit" class="bg-sky-500 hover:bg-sky-600 text-white font-medium px-4 py-1.5 rounded-lg">追加</button>
         </form>
@@ -725,12 +724,9 @@
       { key: 'out', label: '外出', color: 'amber' }, { key: 'free', label: '自由', color: 'emerald' }
     ];
     const presetConfig = {
-      page: { unitPrefix: 'P.', unitSuffix: '' },
-      number: { unitPrefix: '', unitSuffix: '' },
-      round: { unitPrefix: '第', unitSuffix: '回' },
-      no: { unitPrefix: 'No.', unitSuffix: '' },
-      unit: { unitPrefix: 'Unit ', unitSuffix: '' },
-      question: { unitPrefix: '問', unitSuffix: '' }
+      page: { unitPrefix: 'P.', unitSuffix: '' }, number: { unitPrefix: '', unitSuffix: '' },
+      round: { unitPrefix: '第', unitSuffix: '回' }, no: { unitPrefix: 'No.', unitSuffix: '' },
+      unit: { unitPrefix: 'Unit ', unitSuffix: '' }, question: { unitPrefix: '問', unitSuffix: '' }
     };
     const defaultData = {
       scheduleTypes: defaultScheduleTypes, calendarVisible: true, countdownVisible: true,
@@ -758,14 +754,7 @@
         '社会': [{ name: '社会のワーク', totalPages: 50, unitPrefix: 'P.', unitSuffix: '', progress: {}, counts: {} }]
       },
       projects: [
-        {
-          id: 1,
-          title: '冬休み課題',
-          due: formatDateYMD(new Date(todayDate.getFullYear() + 1, 0, 8)),
-          items: [
-            { id: 101, subject: '国語', title: '漢字ワーク', workbook: '漢字のワーク', pages: '1-5', done: false }
-          ]
-        }
+        { id: 1, title: '冬休み課題', due: formatDateYMD(new Date(todayDate.getFullYear() + 1, 0, 8)), items: [{ id: 101, subject: '国語', title: '漢字ワーク', workbook: '漢字のワーク', pages: '1-5', done: false }] }
       ]
     };
 
@@ -778,7 +767,8 @@
     if (!Array.isArray(data.projects)) data.projects = [];
 
     let currentRoom = JSON.parse(localStorage.getItem(ROOM_STORAGE_KEY) || 'null');
-    let currentWorkbookIdx = 0, currentProjectIdx = 0, resetMode = false, pendingResetPage = null, pendingCompleteContext = null;
+    let currentWorkbookIdx = 0, currentProjectIdx = 0, resetMode = false;
+    let pendingResetTarget = null, pendingCompleteContext = null;
     let editingCountdownId = null, editingRecordId = null;
     let selectedScheduleDate = todayYMD, calendarMonthDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), 1), saveTimer = null;
 
@@ -802,34 +792,19 @@
       }, 400);
     }
 
-    function formatUnitLabel(wb, pageNum) {
-      const prefix = wb?.unitPrefix ?? 'P.';
-      const suffix = wb?.unitSuffix ?? '';
-      return `${prefix}${pageNum}${suffix}`;
-    }
+    function formatUnitLabel(wb, pageNum) { return `${wb?.unitPrefix ?? 'P.'}${pageNum}${wb?.unitSuffix ?? ''}`; }
     function detectPresetKey(prefix, suffix) {
-      for (const [k, v] of Object.entries(presetConfig)) {
-        if (v.unitPrefix === (prefix ?? 'P.') && v.unitSuffix === (suffix ?? '')) return k;
-      }
+      for (const [k, v] of Object.entries(presetConfig)) if (v.unitPrefix === (prefix ?? 'P.') && v.unitSuffix === (suffix ?? '')) return k;
       return 'custom';
     }
 
-    function toggleMenu(id) {
-      ['register-menu', 'settings-menu'].forEach(m => {
-        const el = document.getElementById(m);
-        if (m === id) el.classList.toggle('hidden'); else el.classList.add('hidden');
-      });
-    }
+    function toggleMenu(id) { ['register-menu', 'settings-menu'].forEach(m => { const el = document.getElementById(m); if (m === id) el.classList.toggle('hidden'); else el.classList.add('hidden'); }); }
     document.getElementById('register-menu-btn').addEventListener('click', (e) => { e.stopPropagation(); toggleMenu('register-menu'); });
     document.getElementById('settings-menu-btn').addEventListener('click', (e) => { e.stopPropagation(); toggleMenu('settings-menu'); });
     document.addEventListener('click', () => { document.getElementById('register-menu').classList.add('hidden'); document.getElementById('settings-menu').classList.add('hidden'); });
 
     function switchMainTab(target) {
-      document.querySelectorAll('.tab-btn').forEach(b => {
-        b.className = b.dataset.tab === target
-          ? 'tab-btn px-3.5 py-1.5 rounded-lg bg-white text-emerald-600 shadow-sm transition'
-          : 'tab-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition';
-      });
+      document.querySelectorAll('.tab-btn').forEach(b => b.className = b.dataset.tab === target ? 'tab-btn px-3.5 py-1.5 rounded-lg bg-white text-emerald-600 shadow-sm transition' : 'tab-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition');
       ['today', 'events', 'calendar', 'data'].forEach(id => document.getElementById('tab-' + id).classList.toggle('hidden', id !== target));
       if (target === 'events') renderProjects();
       if (target === 'calendar') renderCalendar();
@@ -839,13 +814,11 @@
     document.getElementById('jump-to-calendar-btn').addEventListener('click', () => switchMainTab('calendar'));
     document.getElementById('today-project-bar').addEventListener('click', () => switchMainTab('events'));
 
-    document.querySelectorAll('.subtab-btn').forEach(b => {
-      b.addEventListener('click', () => {
-        const sub = b.dataset.subtab;
-        document.querySelectorAll('.subtab-btn').forEach(x => x.className = x.dataset.subtab === sub ? 'subtab-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 text-white' : 'subtab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white border border-slate-200 text-slate-600');
-        ['progress', 'record'].forEach(k => document.getElementById('subtab-' + k).classList.toggle('hidden', k !== sub));
-      });
-    });
+    document.querySelectorAll('.subtab-btn').forEach(b => b.addEventListener('click', () => {
+      const sub = b.dataset.subtab;
+      document.querySelectorAll('.subtab-btn').forEach(x => x.className = x.dataset.subtab === sub ? 'subtab-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 text-white' : 'subtab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white border border-slate-200 text-slate-600');
+      ['progress', 'record'].forEach(k => document.getElementById('subtab-' + k).classList.toggle('hidden', k !== sub));
+    }));
 
     function renderVisibilityControls() {
       document.getElementById('countdown-section').classList.toggle('hidden', !data.countdownVisible);
@@ -882,15 +855,11 @@
     document.getElementById('open-room-modal').addEventListener('click', () => { document.getElementById('room-id-input').value = currentRoom?.roomId || ''; openModal('room-modal'); });
     document.getElementById('close-room-modal').addEventListener('click', () => closeModal('room-modal'));
     document.getElementById('room-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!sbClient) { showToast('Supabase未設定です'); return; }
-      const roomId = document.getElementById('room-id-input').value.trim();
-      const passHash = await sha256Hex(`${roomId}:${document.getElementById('room-pass-input').value}`);
+      e.preventDefault(); if (!sbClient) { showToast('Supabase未設定です'); return; }
+      const roomId = document.getElementById('room-id-input').value.trim(), passHash = await sha256Hex(`${roomId}:${document.getElementById('room-pass-input').value}`);
       const { data: rooms } = await sbClient.from('family_rooms').select('room_id, passcode_hash').eq('room_id', roomId).limit(1);
-      if (!rooms || !rooms.length) {
-        await sbClient.from('family_rooms').insert({ room_id: roomId, passcode_hash: passHash });
-        await sbClient.from('study_state').upsert({ room_id: roomId, payload: data, updated_at: new Date().toISOString() }, { onConflict: 'room_id' });
-      } else if (rooms[0].passcode_hash !== passHash) { showToast('合言葉が違います'); return; }
+      if (!rooms || !rooms.length) { await sbClient.from('family_rooms').insert({ room_id: roomId, passcode_hash: passHash }); await sbClient.from('study_state').upsert({ room_id: roomId, payload: data, updated_at: new Date().toISOString() }, { onConflict: 'room_id' }); }
+      else if (rooms[0].passcode_hash !== passHash) { showToast('合言葉が違います'); return; }
       currentRoom = { roomId }; localStorage.setItem(ROOM_STORAGE_KEY, JSON.stringify(currentRoom));
       const { data: rows } = await sbClient.from('study_state').select('payload').eq('room_id', roomId).limit(1);
       if (rows?.[0]?.payload) { data = { ...structuredCloneSafe(defaultData), ...rows[0].payload }; saveLocal(); }
@@ -898,80 +867,38 @@
     });
 
     function calcDaysLeft(dStr) { const t = new Date(dStr + 'T00:00:00'), n = new Date(); return Math.round((t - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000); }
-    function getSortedCountdowns() {
-      return [...(data.countdowns || [])].sort((a, b) => {
-        const da = calcDaysLeft(a.date), db = calcDaysLeft(b.date);
-        const aPast = da < 0 ? 1 : 0, bPast = db < 0 ? 1 : 0;
-        if (aPast !== bPast) return aPast - bPast;
-        return da - db;
-      });
-    }
+    function getSortedCountdowns() { return [...(data.countdowns || [])].sort((a, b) => { const da = calcDaysLeft(a.date), db = calcDaysLeft(b.date), aP = da < 0 ? 1 : 0, bP = db < 0 ? 1 : 0; return aP !== bP ? aP - bP : da - db; }); }
     function renderCountdowns() {
-      const box = document.getElementById('countdown-chips');
-      const items = getSortedCountdowns().filter(c => c.visible !== false);
-      box.innerHTML = items.length ? items.map(c => {
-        const diff = calcDaysLeft(c.date);
-        const tone = diff <= 7 && diff >= 0 ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-indigo-50 text-indigo-700 border-indigo-200';
-        return `<div class="inline-flex items-center gap-2 border rounded-full px-3.5 py-1 text-sm font-bold ${tone}"><span>${escapeHtml(c.title)}</span><span class="bg-white/90 px-2 py-0.5 rounded-full text-xs">${diff > 0 ? `あと${diff}日` : diff === 0 ? '当日！' : `${Math.abs(diff)}日経過`}</span></div>`;
-      }).join('') : '<span class="text-sm text-slate-400">目標なし（⚙ 設定から追加）</span>';
+      const box = document.getElementById('countdown-chips'), items = getSortedCountdowns().filter(c => c.visible !== false);
+      box.innerHTML = items.length ? items.map(c => { const diff = calcDaysLeft(c.date), tone = diff <= 7 && diff >= 0 ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-indigo-50 text-indigo-700 border-indigo-200'; return `<div class="inline-flex items-center gap-2 border rounded-full px-3.5 py-1 text-sm font-bold ${tone}"><span>${escapeHtml(c.title)}</span><span class="bg-white/90 px-2 py-0.5 rounded-full text-xs">${diff > 0 ? `あと${diff}日` : diff === 0 ? '当日！' : `${Math.abs(diff)}日経過`}</span></div>`; }).join('') : '<span class="text-sm text-slate-400">目標なし（⚙ 設定から追加）</span>';
     }
     function resetCountdownForm() { editingCountdownId = null; document.getElementById('cd-title').value = ''; document.getElementById('cd-date').value = todayYMD; document.getElementById('cd-submit-btn').textContent = '＋ 追加'; document.getElementById('cd-cancel-edit-btn').classList.add('hidden'); }
     window.startEditCountdown = (id) => { const c = data.countdowns.find(x => x.id === id); if (!c) return; editingCountdownId = id; document.getElementById('cd-title').value = c.title; document.getElementById('cd-date').value = c.date; document.getElementById('cd-submit-btn').textContent = '更新'; document.getElementById('cd-cancel-edit-btn').classList.remove('hidden'); };
     window.toggleCountdownVisible = (id, v) => { const c = data.countdowns.find(x => x.id === id); if (c) { c.visible = v; save(); renderCountdowns(); renderCalendar(); } };
     window.deleteCountdown = (id) => { data.countdowns = data.countdowns.filter(x => x.id !== id); save(); renderCountdowns(); renderCountdownManageList(); renderCalendar(); };
-    function renderCountdownManageList() {
-      document.getElementById('countdown-manage-list').innerHTML = getSortedCountdowns().map(c => `<div class="flex items-center justify-between border border-slate-200 rounded-xl px-3.5 py-2 text-sm"><label class="flex items-center gap-2"><input type="checkbox" ${c.visible !== false ? 'checked' : ''} onchange="toggleCountdownVisible(${c.id}, this.checked)" /><span class="font-bold">${escapeHtml(c.title)}</span><span class="text-slate-500">(${c.date})</span></label><div class="flex gap-2"><button type="button" onclick="startEditCountdown(${c.id})" class="text-sky-600">編集</button><button type="button" onclick="deleteCountdown(${c.id})" class="text-rose-500">削除</button></div></div>`).join('');
-    }
+    function renderCountdownManageList() { document.getElementById('countdown-manage-list').innerHTML = getSortedCountdowns().map(c => `<div class="flex items-center justify-between border border-slate-200 rounded-xl px-3.5 py-2 text-sm"><label class="flex items-center gap-2"><input type="checkbox" ${c.visible !== false ? 'checked' : ''} onchange="toggleCountdownVisible(${c.id}, this.checked)" /><span class="font-bold">${escapeHtml(c.title)}</span><span class="text-slate-500">(${c.date})</span></label><div class="flex gap-2"><button type="button" onclick="startEditCountdown(${c.id})" class="text-sky-600">編集</button><button type="button" onclick="deleteCountdown(${c.id})" class="text-rose-500">削除</button></div></div>`).join(''); }
     document.getElementById('open-countdown-modal').addEventListener('click', () => { resetCountdownForm(); renderCountdownManageList(); openModal('countdown-modal'); });
     document.getElementById('close-countdown-modal').addEventListener('click', () => closeModal('countdown-modal'));
     document.getElementById('cd-cancel-edit-btn').addEventListener('click', resetCountdownForm);
-    document.getElementById('countdown-form').addEventListener('submit', e => {
-      e.preventDefault(); const title = document.getElementById('cd-title').value.trim(), date = document.getElementById('cd-date').value;
-      if (editingCountdownId !== null) { const c = data.countdowns.find(x => x.id === editingCountdownId); if (c) { c.title = title; c.date = date; } }
-      else data.countdowns.push({ id: Date.now(), title, date, visible: true });
-      resetCountdownForm(); save(); renderCountdowns(); renderCountdownManageList(); renderCalendar();
-    });
+    document.getElementById('countdown-form').addEventListener('submit', e => { e.preventDefault(); const title = document.getElementById('cd-title').value.trim(), date = document.getElementById('cd-date').value; if (editingCountdownId !== null) { const c = data.countdowns.find(x => x.id === editingCountdownId); if (c) { c.title = title; c.date = date; } } else data.countdowns.push({ id: Date.now(), title, date, visible: true }); resetCountdownForm(); save(); renderCountdowns(); renderCountdownManageList(); renderCalendar(); });
 
     // 1か月分宿題まとめ登録
     document.getElementById('bhw-start-date').value = todayYMD;
     const oneM = new Date(); oneM.setMonth(oneM.getMonth() + 1); document.getElementById('bhw-end-date').value = formatDateYMD(oneM);
-    function syncBulkHomeworkWorkbooks() {
-      const sub = document.getElementById('bhw-subject').value, sel = document.getElementById('bhw-workbook');
-      sel.innerHTML = `<option value="">フリー入力</option>` + (data.workbooks[sub] || []).map(w => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`).join('');
-      document.getElementById('bhw-title').required = !sel.value;
-    }
-    function updateBulkHomeworkPreview() {
-      const s = new Date(document.getElementById('bhw-start-date').value + 'T00:00:00'), e = new Date(document.getElementById('bhw-end-date').value + 'T00:00:00');
-      const days = Array.from(document.querySelectorAll('.bhw-day:checked')).map(cb => Number(cb.value));
-      let cnt = 0; const cur = new Date(s);
-      if (!isNaN(s) && !isNaN(e) && s <= e && days.length) while (cur <= e && cnt < 120) { if (days.includes(cur.getDay())) cnt++; cur.setDate(cur.getDate() + 1); }
-      document.getElementById('bhw-preview-count').textContent = `${cnt}件`;
-    }
+    function syncBulkHomeworkWorkbooks() { const sub = document.getElementById('bhw-subject').value, sel = document.getElementById('bhw-workbook'); sel.innerHTML = `<option value="">フリー入力</option>` + (data.workbooks[sub] || []).map(w => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`).join(''); document.getElementById('bhw-title').required = !sel.value; }
+    function updateBulkHomeworkPreview() { const s = new Date(document.getElementById('bhw-start-date').value + 'T00:00:00'), e = new Date(document.getElementById('bhw-end-date').value + 'T00:00:00'), days = Array.from(document.querySelectorAll('.bhw-day:checked')).map(cb => Number(cb.value)); let cnt = 0; const cur = new Date(s); if (!isNaN(s) && !isNaN(e) && s <= e && days.length) while (cur <= e && cnt < 120) { if (days.includes(cur.getDay())) cnt++; cur.setDate(cur.getDate() + 1); } document.getElementById('bhw-preview-count').textContent = `${cnt}件`; }
     document.getElementById('bhw-subject').addEventListener('change', syncBulkHomeworkWorkbooks);
     document.getElementById('bhw-workbook').addEventListener('change', syncBulkHomeworkWorkbooks);
     ['bhw-start-date', 'bhw-end-date'].forEach(id => document.getElementById(id).addEventListener('change', updateBulkHomeworkPreview));
     document.querySelectorAll('.bhw-day').forEach(cb => cb.addEventListener('change', updateBulkHomeworkPreview));
     document.getElementById('bulk-homework-form').addEventListener('submit', e => {
-      e.preventDefault();
-      const s = new Date(document.getElementById('bhw-start-date').value + 'T00:00:00'), eD = new Date(document.getElementById('bhw-end-date').value + 'T00:00:00');
-      const days = Array.from(document.querySelectorAll('.bhw-day:checked')).map(cb => Number(cb.value));
+      e.preventDefault(); const s = new Date(document.getElementById('bhw-start-date').value + 'T00:00:00'), eD = new Date(document.getElementById('bhw-end-date').value + 'T00:00:00'), days = Array.from(document.querySelectorAll('.bhw-day:checked')).map(cb => Number(cb.value));
       if (!days.length || s > eD) return;
-      const subject = document.getElementById('bhw-subject').value, workbook = document.getElementById('bhw-workbook').value;
-      const wb = (data.workbooks[subject] || []).find(w => w.name === workbook);
+      const subject = document.getElementById('bhw-subject').value, workbook = document.getElementById('bhw-workbook').value, wb = (data.workbooks[subject] || []).find(w => w.name === workbook);
       let cursor = parseInt(document.getElementById('bhw-start-page').value, 10); if (isNaN(cursor)) cursor = null;
-      const perDay = Math.max(1, parseInt(document.getElementById('bhw-pages-per-day').value, 10) || 2), autoStep = document.getElementById('bhw-auto-step').checked;
-      const rawTitle = document.getElementById('bhw-title').value.trim();
+      const perDay = Math.max(1, parseInt(document.getElementById('bhw-pages-per-day').value, 10) || 2), autoStep = document.getElementById('bhw-auto-step').checked, rawTitle = document.getElementById('bhw-title').value.trim();
       let added = 0; const cur = new Date(s), baseId = Date.now();
-      while (cur <= eD && added < 120) {
-        if (days.includes(cur.getDay())) {
-          let pages = '';
-          if (cursor !== null) { const endP = cursor + perDay - 1; pages = perDay > 1 ? `${cursor}-${endP}` : `${cursor}`; if (autoStep) cursor = endP + 1; }
-          const label = pages ? formatUnitLabel(wb, pages) : '';
-          data.tasks.push({ id: baseId + added, subject, title: rawTitle || (workbook ? `${workbook}${label ? ` ${label}` : ''}` : '宿題'), status: 'todo', workbook: workbook || '', pages: workbook ? pages : '', dueDate: formatDateYMD(cur) });
-          added++;
-        }
-        cur.setDate(cur.getDate() + 1);
-      }
+      while (cur <= eD && added < 120) { if (days.includes(cur.getDay())) { let pages = ''; if (cursor !== null) { const endP = cursor + perDay - 1; pages = perDay > 1 ? `${cursor}-${endP}` : `${cursor}`; if (autoStep) cursor = endP + 1; } const label = pages ? formatUnitLabel(wb, pages) : ''; data.tasks.push({ id: baseId + added, subject, title: rawTitle || (workbook ? `${workbook}${label ? ` ${label}` : ''}` : '宿題'), status: 'todo', workbook: workbook || '', pages: workbook ? pages : '', dueDate: formatDateYMD(cur) }); added++; } cur.setDate(cur.getDate() + 1); }
       save(); renderTasks(); renderCalendar(); closeModal('bulk-homework-modal'); showToast(`${added}件の宿題を登録しました`);
     });
 
@@ -980,19 +907,12 @@
     function renderScheduleTypeSelects() {
       const html = (data.scheduleTypes || []).map(t => `<option value="${escapeHtml(t.key)}">${escapeHtml(t.label)}</option>`).join('');
       document.querySelectorAll('.sch-type-select').forEach(sel => { const prev = sel.value; sel.innerHTML = html; if (prev) sel.value = prev; });
-      document.getElementById('sch-type-badges').innerHTML = (data.scheduleTypes || []).map(t => {
-        const th = colorThemes[t.color] || colorThemes.emerald;
-        return `<span class="inline-flex items-center gap-1 border rounded-full px-3 py-0.5 text-xs font-medium ${th.style}">${escapeHtml(t.label)}<button type="button" onclick="deleteScheduleType('${escapeAttr(t.key)}')" class="ml-1 font-bold">×</button></span>`;
-      }).join('');
+      document.getElementById('sch-type-badges').innerHTML = (data.scheduleTypes || []).map(t => { const th = colorThemes[t.color] || colorThemes.emerald; return `<span class="inline-flex items-center gap-1 border rounded-full px-3 py-0.5 text-xs font-medium ${th.style}">${escapeHtml(t.label)}<button type="button" onclick="deleteScheduleType('${escapeAttr(t.key)}')" class="ml-1 font-bold">×</button></span>`; }).join('');
     }
     window.deleteScheduleType = (key) => { if (data.scheduleTypes.length <= 1) return; data.scheduleTypes = data.scheduleTypes.filter(x => x.key !== key); save(); renderScheduleTypeSelects(); renderCalendar(); };
-    document.getElementById('add-sch-type-btn').addEventListener('click', () => {
-      const label = document.getElementById('new-sch-type-input').value.trim(), color = document.getElementById('new-sch-type-color').value;
-      if (!label) return; data.scheduleTypes.push({ key: 'custom_' + Date.now(), label, color }); document.getElementById('new-sch-type-input').value = ''; save(); renderScheduleTypeSelects();
-    });
+    document.getElementById('add-sch-type-btn').addEventListener('click', () => { const label = document.getElementById('new-sch-type-input').value.trim(), color = document.getElementById('new-sch-type-color').value; if (!label) return; data.scheduleTypes.push({ key: 'custom_' + Date.now(), label, color }); document.getElementById('new-sch-type-input').value = ''; save(); renderScheduleTypeSelects(); });
     const schViewDateInput = document.getElementById('sch-view-date'); schViewDateInput.value = selectedScheduleDate;
-    document.getElementById('bulk-start-date').value = todayYMD;
-    const nextM = new Date(); nextM.setMonth(nextM.getMonth() + 1); document.getElementById('bulk-end-date').value = formatDateYMD(nextM);
+    document.getElementById('bulk-start-date').value = todayYMD; const nextM = new Date(); nextM.setMonth(nextM.getMonth() + 1); document.getElementById('bulk-end-date').value = formatDateYMD(nextM);
     function setSelectedScheduleDate(ymd) { selectedScheduleDate = ymd; schViewDateInput.value = ymd; const d = new Date(ymd + 'T00:00:00'); calendarMonthDate = new Date(d.getFullYear(), d.getMonth(), 1); renderSchedules(); renderCalendar(); }
     window.setSelectedScheduleDate = setSelectedScheduleDate;
     document.getElementById('sch-prev-day').addEventListener('click', () => { const d = new Date(selectedScheduleDate + 'T00:00:00'); d.setDate(d.getDate() - 1); setSelectedScheduleDate(formatDateYMD(d)); });
@@ -1001,7 +921,6 @@
     schViewDateInput.addEventListener('change', (e) => e.target.value && setSelectedScheduleDate(e.target.value));
     document.getElementById('cal-prev-month').addEventListener('click', () => { calendarMonthDate = new Date(calendarMonthDate.getFullYear(), calendarMonthDate.getMonth() - 1, 1); renderCalendar(); });
     document.getElementById('cal-next-month').addEventListener('click', () => { calendarMonthDate = new Date(calendarMonthDate.getFullYear(), calendarMonthDate.getMonth() + 1, 1); renderCalendar(); });
-
     function renderSchedules() {
       document.getElementById('today-date-label').textContent = todayYMD;
       const todaySch = (data.schedules || []).filter(s => (s.date || todayYMD) === todayYMD).sort((a, b) => a.start.localeCompare(b.start));
@@ -1013,125 +932,78 @@
     }
     window.deleteSchedule = (id) => { data.schedules = data.schedules.filter(s => s.id !== id); save(); renderSchedules(); renderCalendar(); };
     function renderCalendar() {
-      const y = calendarMonthDate.getFullYear(), m = calendarMonthDate.getMonth();
-      document.getElementById('calendar-month-label').textContent = `${y}年${m + 1}月`;
-      const firstDay = new Date(y, m, 1).getDay(), lastDate = new Date(y, m + 1, 0).getDate();
-      const schMap = {}, taskMap = {};
+      const y = calendarMonthDate.getFullYear(), m = calendarMonthDate.getMonth(); document.getElementById('calendar-month-label').textContent = `${y}年${m + 1}月`;
+      const firstDay = new Date(y, m, 1).getDay(), lastDate = new Date(y, m + 1, 0).getDate(), schMap = {}, taskMap = {};
       (data.schedules || []).forEach(s => { const k = s.date || todayYMD; (schMap[k] = schMap[k] || []).push(s); });
       (data.tasks || []).forEach(t => { const k = t.dueDate || todayYMD; (taskMap[k] = taskMap[k] || []).push(t); });
-      const cells = [];
-      for (let i = 0; i < firstDay; i++) cells.push('<div class="h-20 rounded-lg bg-slate-50/60"></div>');
+      const cells = []; for (let i = 0; i < firstDay; i++) cells.push('<div class="h-20 rounded-lg bg-slate-50/60"></div>');
       for (let day = 1; day <= lastDate; day++) {
-        const ymd = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const sc = schMap[ymd] || [], tk = taskMap[ymd] || [];
-        const isSel = ymd === selectedScheduleDate, isToday = ymd === todayYMD;
+        const ymd = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`, sc = schMap[ymd] || [], tk = taskMap[ymd] || [], isSel = ymd === selectedScheduleDate, isToday = ymd === todayYMD;
         cells.push(`<button type="button" onclick="setSelectedScheduleDate('${ymd}')" class="h-20 rounded-lg border p-1.5 text-left flex flex-col justify-between ${isSel ? 'border-emerald-500 bg-emerald-50/60 ring-1 ring-emerald-500' : 'border-slate-200 bg-white hover:bg-slate-50'}"><div class="flex items-center justify-between"><span class="font-bold ${isToday ? 'text-emerald-600' : 'text-slate-700'}">${day}</span>${tk.length ? `<span class="text-xs bg-emerald-100 text-emerald-700 font-bold px-1.5 rounded">宿${tk.length}</span>` : ''}</div><div class="text-xs text-slate-600 truncate">${sc[0] ? `・${escapeHtml(sc[0].title)}` : ''}</div></button>`);
       }
       document.getElementById('calendar-grid').innerHTML = cells.join('');
     }
-    document.getElementById('schedule-form').addEventListener('submit', e => {
-      e.preventDefault();
-      const typeKey = document.getElementById('sch-type').value;
-      const fallbackTitle = getScheduleTypeMeta(typeKey).label;
-      const title = document.getElementById('sch-title').value.trim() || fallbackTitle;
-      data.schedules.push({ id: Date.now(), date: selectedScheduleDate, start: document.getElementById('sch-start').value, end: document.getElementById('sch-end').value, type: typeKey, title });
-      document.getElementById('sch-title').value = ''; save(); renderSchedules(); renderCalendar(); showToast('予定を追加しました');
-    });
-    document.getElementById('bulk-schedule-form').addEventListener('submit', e => {
-      e.preventDefault();
-      const s = new Date(document.getElementById('bulk-start-date').value + 'T00:00:00'), eD = new Date(document.getElementById('bulk-end-date').value + 'T00:00:00');
-      const days = Array.from(document.querySelectorAll('.bulk-day:checked')).map(cb => Number(cb.value));
-      if (!days.length || s > eD) return;
-      const typeKey = document.getElementById('bulk-type').value;
-      const title = document.getElementById('bulk-title').value.trim() || getScheduleTypeMeta(typeKey).label;
-      let added = 0, cur = new Date(s); const baseId = Date.now();
-      while (cur <= eD && added < 120) { if (days.includes(cur.getDay())) { data.schedules.push({ id: baseId + added, date: formatDateYMD(cur), start: document.getElementById('bulk-start-time').value, end: document.getElementById('bulk-end-time').value, type: typeKey, title }); added++; } cur.setDate(cur.getDate() + 1); }
-      save(); renderSchedules(); renderCalendar(); showToast(`${added}件の予定を追加しました`);
-    });
+    document.getElementById('schedule-form').addEventListener('submit', e => { e.preventDefault(); const typeKey = document.getElementById('sch-type').value; const title = document.getElementById('sch-title').value.trim() || getScheduleTypeMeta(typeKey).label; data.schedules.push({ id: Date.now(), date: selectedScheduleDate, start: document.getElementById('sch-start').value, end: document.getElementById('sch-end').value, type: typeKey, title }); document.getElementById('sch-title').value = ''; save(); renderSchedules(); renderCalendar(); showToast('予定を追加しました'); });
+    document.getElementById('bulk-schedule-form').addEventListener('submit', e => { e.preventDefault(); const s = new Date(document.getElementById('bulk-start-date').value + 'T00:00:00'), eD = new Date(document.getElementById('bulk-end-date').value + 'T00:00:00'), days = Array.from(document.querySelectorAll('.bulk-day:checked')).map(cb => Number(cb.value)); if (!days.length || s > eD) return; const typeKey = document.getElementById('bulk-type').value, title = document.getElementById('bulk-title').value.trim() || getScheduleTypeMeta(typeKey).label; let added = 0, cur = new Date(s); const baseId = Date.now(); while (cur <= eD && added < 120) { if (days.includes(cur.getDay())) { data.schedules.push({ id: baseId + added, date: formatDateYMD(cur), start: document.getElementById('bulk-start-time').value, end: document.getElementById('bulk-end-time').value, type: typeKey, title }); added++; } cur.setDate(cur.getDate() + 1); } save(); renderSchedules(); renderCalendar(); showToast(`${added}件の予定を追加しました`); });
 
     // タスク＆統計
     const subjectColor = { '宿題': 'bg-pink-100 text-pink-700', '漢検': 'bg-orange-100 text-orange-700', '英語': 'bg-sky-100 text-sky-700', '数学': 'bg-emerald-100 text-emerald-700', '国語': 'bg-rose-100 text-rose-700', '理科': 'bg-amber-100 text-amber-700', '社会': 'bg-violet-100 text-violet-700' };
-    function syncTaskWorkbooks() {
-      const sub = document.getElementById('task-subject').value, sel = document.getElementById('task-workbook');
-      sel.innerHTML = `<option value="">フリー入力</option>` + (data.workbooks[sub] || []).map(w => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`).join('');
-      document.getElementById('task-title').required = !sel.value;
-    }
+    function syncTaskWorkbooks() { const sub = document.getElementById('task-subject').value, sel = document.getElementById('task-workbook'); sel.innerHTML = `<option value="">フリー入力</option>` + (data.workbooks[sub] || []).map(w => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`).join(''); document.getElementById('task-title').required = !sel.value; }
     document.getElementById('task-subject').addEventListener('change', syncTaskWorkbooks);
     document.getElementById('task-workbook').addEventListener('change', () => { document.getElementById('task-title').required = !document.getElementById('task-workbook').value; });
-
     function updateStats() {
       const now = new Date(), startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()), weekAgo = new Date(startToday); weekAgo.setDate(startToday.getDate() - 6);
-      let tMin = 0, wMin = 0;
-      (data.records || []).forEach(r => { const d = new Date(String(r.date).replace(/\//g, '-')); if (isNaN(d)) return; const day = new Date(d.getFullYear(), d.getMonth(), d.getDate()); if (day >= weekAgo && day <= startToday) wMin += Number(r.minutes) || 0; if (day.getTime() === startToday.getTime()) tMin += Number(r.minutes) || 0; });
-      document.getElementById('stat-today-hours').textContent = (tMin / 60).toFixed(1);
-      document.getElementById('stat-today-mins').textContent = `(${tMin}分)`;
-      document.getElementById('stat-week-hours').textContent = (wMin / 60).toFixed(1);
-      document.getElementById('stat-week-mins').textContent = `(${wMin}分)`;
+      let tMin = 0, wMin = 0; (data.records || []).forEach(r => { const d = new Date(String(r.date).replace(/\//g, '-')); if (isNaN(d)) return; const day = new Date(d.getFullYear(), d.getMonth(), d.getDate()); if (day >= weekAgo && day <= startToday) wMin += Number(r.minutes) || 0; if (day.getTime() === startToday.getTime()) tMin += Number(r.minutes) || 0; });
+      document.getElementById('stat-today-hours').textContent = (tMin / 60).toFixed(1); document.getElementById('stat-today-mins').textContent = `(${tMin}分)`;
+      document.getElementById('stat-week-hours').textContent = (wMin / 60).toFixed(1); document.getElementById('stat-week-mins').textContent = `(${wMin}分)`;
       const todayTasks = (data.tasks || []).filter(t => (t.dueDate || todayYMD) === todayYMD);
-      document.getElementById('stat-done-tasks').textContent = todayTasks.filter(t => t.status === 'done').length;
-      document.getElementById('stat-total-tasks').textContent = todayTasks.length;
+      document.getElementById('stat-done-tasks').textContent = todayTasks.filter(t => t.status === 'done').length; document.getElementById('stat-total-tasks').textContent = todayTasks.length;
       document.getElementById('record-count-badge').textContent = `${(data.records || []).length}回`;
     }
-
     function renderTasks() {
-      ['todo', 'doing', 'done'].forEach(st => {
-        const list = (data.tasks || []).filter(t => t.status === st && (t.dueDate || todayYMD) === todayYMD);
-        document.getElementById('count-' + st).textContent = list.length;
-        document.getElementById('col-' + st).innerHTML = list.map(t => `<div draggable="true" data-id="${t.id}" class="task-card bg-white rounded-xl p-3.5 border border-slate-200 shadow-sm cursor-grab"><div class="flex items-center justify-between mb-1.5"><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${subjectColor[t.subject] || 'bg-slate-100'}">${escapeHtml(t.subject)}</span><button onclick="deleteTask(${t.id})" class="text-slate-300 hover:text-rose-500 text-xs">削除</button></div><p class="text-sm font-medium text-slate-800 mb-2.5">${escapeHtml(t.title)}</p><div class="flex gap-1.5">${st !== 'todo' ? `<button onclick="moveTask(${t.id},'todo')" class="text-xs px-2.5 py-1 rounded bg-slate-100">未着手</button>` : ''}${st !== 'doing' ? `<button onclick="moveTask(${t.id},'doing')" class="text-xs px-2.5 py-1 rounded bg-amber-100 text-amber-800">進行中</button>` : ''}${st !== 'done' ? `<button onclick="moveTask(${t.id},'done')" class="text-xs px-2.5 py-1 rounded bg-emerald-100 text-emerald-800">完了</button>` : ''}</div></div>`).join('');
-      });
+      ['todo', 'doing', 'done'].forEach(st => { const list = (data.tasks || []).filter(t => t.status === st && (t.dueDate || todayYMD) === todayYMD); document.getElementById('count-' + st).textContent = list.length; document.getElementById('col-' + st).innerHTML = list.map(t => `<div draggable="true" data-id="${t.id}" class="task-card bg-white rounded-xl p-3.5 border border-slate-200 shadow-sm cursor-grab"><div class="flex items-center justify-between mb-1.5"><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${subjectColor[t.subject] || 'bg-slate-100'}">${escapeHtml(t.subject)}</span><button onclick="deleteTask(${t.id})" class="text-slate-300 hover:text-rose-500 text-xs">削除</button></div><p class="text-sm font-medium text-slate-800 mb-2.5">${escapeHtml(t.title)}</p><div class="flex gap-1.5">${st !== 'todo' ? `<button onclick="moveTask(${t.id},'todo')" class="text-xs px-2.5 py-1 rounded bg-slate-100">未着手</button>` : ''}${st !== 'doing' ? `<button onclick="moveTask(${t.id},'doing')" class="text-xs px-2.5 py-1 rounded bg-amber-100 text-amber-800">進行中</button>` : ''}${st !== 'done' ? `<button onclick="moveTask(${t.id},'done')" class="text-xs px-2.5 py-1 rounded bg-emerald-100 text-emerald-800">完了</button>` : ''}</div></div>`).join(''); });
       document.querySelectorAll('.task-card').forEach(c => c.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', c.dataset.id)));
       updateStats(); renderSchedules();
     }
-    document.querySelectorAll('.kanban-col').forEach(col => {
-      col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('drag-over'); });
-      col.addEventListener('dragleave', () => col.classList.remove('drag-over'));
-      col.addEventListener('drop', e => { e.preventDefault(); col.classList.remove('drag-over'); moveTask(Number(e.dataTransfer.getData('text/plain')), col.dataset.status); });
-    });
+    document.querySelectorAll('.kanban-col').forEach(col => { col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('drag-over'); }); col.addEventListener('dragleave', () => col.classList.remove('drag-over')); col.addEventListener('drop', e => { e.preventDefault(); col.classList.remove('drag-over'); moveTask(Number(e.dataTransfer.getData('text/plain')), col.dataset.status); }); });
 
     function parsePages(str) {
-      const p = [];
-      String(str || '').replace(/[pPｐＰ\.．]/g, '').replace(/[〜～]/g, '-').split(/[,、]/).forEach(part => {
-        const r = part.trim().split('-').map(n => parseInt(n, 10));
-        if (r.length === 2 && !isNaN(r[0]) && !isNaN(r[1])) { for (let i = r[0]; i <= Math.min(r[1], 300); i++) p.push(i); }
-        else if (r.length === 1 && !isNaN(r[0])) p.push(r[0]);
-      });
+      const p = []; String(str || '').replace(/[pPｐＰ\.．]/g, '').replace(/[〜～]/g, '-').split(/[,、]/).forEach(part => { const r = part.trim().split('-').map(n => parseInt(n, 10)); if (r.length === 2 && !isNaN(r[0]) && !isNaN(r[1])) { for (let i = r[0]; i <= Math.min(r[1], 300); i++) p.push(i); } else if (r.length === 1 && !isNaN(r[0])) p.push(r[0]); });
       return Array.from(new Set(p)).sort((a, b) => a - b);
     }
 
+    // 双方向連動コア
+    const cycle = ['', 'hard', 'good', 'great'], cellStyle = { '': 'bg-slate-100 text-slate-600 border-slate-200', 'hard': 'bg-amber-300 text-amber-900 border-amber-400', 'good': 'bg-sky-400 text-white border-sky-500', 'great': 'bg-emerald-500 text-white border-emerald-600' };
+    function cycleWorkbookPageProgress(subject, workbookName, page, { logRecord = false } = {}) {
+      const wb = (data.workbooks[subject] || []).find(w => w.name === workbookName); if (!wb) return;
+      wb.progress = wb.progress || {}; wb.counts = wb.counts || {};
+      const key = String(page), prev = wb.progress[key] || '', next = cycle[(cycle.indexOf(prev) + 1) % cycle.length];
+      if (next) {
+        wb.progress[key] = next;
+        if (prev === '') wb.counts[key] = (Number(wb.counts[key]) || 0) + 1;
+        if (logRecord) {
+          data.records.unshift({ id: Date.now() + Math.random(), date: new Date().toLocaleDateString('ja-JP'), subject, workbook: workbookName, pages: key, rating: next, minutes: 10, memo: 'テスト・課題から連動' });
+        }
+      } else {
+        delete wb.progress[key];
+      }
+      save(); renderProgress(); renderRecords(); renderProjects();
+    }
+
     function openCompleteModal(ctx) {
-      pendingCompleteContext = ctx;
-      const wb = (data.workbooks[ctx.payload.subject] || []).find(w => w.name === ctx.payload.workbook);
+      pendingCompleteContext = ctx; const wb = (data.workbooks[ctx.payload.subject] || []).find(w => w.name === ctx.payload.workbook);
       document.getElementById('comp-task-label').textContent = `${ctx.payload.subject} / ${ctx.payload.workbook} ${formatUnitLabel(wb, ctx.payload.pages)}`;
       const pages = parsePages(ctx.payload.pages), box = document.getElementById('comp-per-page-box'), list = document.getElementById('comp-per-page-list');
-      if (pages.length > 1) { box.classList.remove('hidden'); list.innerHTML = pages.map(p => `<div class="flex items-center justify-between bg-white border rounded-lg px-2.5 py-1.5 text-sm"><span>${escapeHtml(formatUnitLabel(wb, p))}</span><select data-page="${p}" class="comp-page-rating border rounded px-1.5 py-0.5"><option value="great">◎</option><option value="good">◯</option><option value="hard">△</option></select></div>`).join(''); }
-      else box.classList.add('hidden');
+      if (pages.length > 1) { box.classList.remove('hidden'); list.innerHTML = pages.map(p => `<div class="flex items-center justify-between bg-white border rounded-lg px-2.5 py-1.5 text-sm"><span>${escapeHtml(formatUnitLabel(wb, p))}</span><select data-page="${p}" class="comp-page-rating border rounded px-1.5 py-0.5"><option value="great">◎</option><option value="good">◯</option><option value="hard">△</option></select></div>`).join(''); } else box.classList.add('hidden');
       openModal('complete-record-modal');
     }
     document.getElementById('apply-bulk-rating-btn').addEventListener('click', () => { const b = document.getElementById('comp-rating').value; document.querySelectorAll('.comp-page-rating').forEach(s => s.value = b); });
     document.getElementById('cancel-complete-record').addEventListener('click', () => { if (!pendingCompleteContext) return; const t = data.tasks.find(x => x.id === pendingCompleteContext.taskId); if (t) t.status = pendingCompleteContext.prevStatus; save(); renderTasks(); closeModal('complete-record-modal'); });
     document.getElementById('skip-complete-record').addEventListener('click', () => closeModal('complete-record-modal'));
-    document.getElementById('complete-record-form').addEventListener('submit', e => {
-      e.preventDefault(); if (!pendingCompleteContext) return;
-      const per = {}; document.querySelectorAll('.comp-page-rating').forEach(s => per[Number(s.dataset.page)] = s.value);
-      addRecordAndApplyProgress({ ...pendingCompleteContext.payload, rating: document.getElementById('comp-rating').value, perPageRatings: per, minutes: Number(document.getElementById('comp-minutes').value) || 0, memo: document.getElementById('comp-memo').value.trim() });
-      closeModal('complete-record-modal'); showToast('記録と進捗に反映しました');
-    });
-
-    window.moveTask = (id, status) => {
-      const t = data.tasks.find(x => x.id === id); if (!t) return; const prev = t.status; t.status = status; save(); renderTasks(); renderCalendar();
-      if (status === 'done' && prev !== 'done' && t.workbook && t.pages) openCompleteModal({ taskId: t.id, prevStatus: prev, payload: { subject: t.subject, workbook: t.workbook, pages: t.pages } });
-    };
+    document.getElementById('complete-record-form').addEventListener('submit', e => { e.preventDefault(); if (!pendingCompleteContext) return; const per = {}; document.querySelectorAll('.comp-page-rating').forEach(s => per[Number(s.dataset.page)] = s.value); addRecordAndApplyProgress({ ...pendingCompleteContext.payload, rating: document.getElementById('comp-rating').value, perPageRatings: per, minutes: Number(document.getElementById('comp-minutes').value) || 0, memo: document.getElementById('comp-memo').value.trim() }); closeModal('complete-record-modal'); showToast('記録と進捗に反映しました'); });
+    window.moveTask = (id, status) => { const t = data.tasks.find(x => x.id === id); if (!t) return; const prev = t.status; t.status = status; save(); renderTasks(); renderCalendar(); if (status === 'done' && prev !== 'done' && t.workbook && t.pages) openCompleteModal({ taskId: t.id, prevStatus: prev, payload: { subject: t.subject, workbook: t.workbook, pages: t.pages } }); };
     window.deleteTask = (id) => { data.tasks = data.tasks.filter(t => t.id !== id); save(); renderTasks(); renderCalendar(); };
-    document.getElementById('task-form').addEventListener('submit', e => {
-      e.preventDefault();
-      const sub = document.getElementById('task-subject').value, wbName = document.getElementById('task-workbook').value, pages = document.getElementById('task-pages').value.trim();
-      const wb = (data.workbooks[sub] || []).find(w => w.name === wbName);
-      const label = pages ? formatUnitLabel(wb, pages) : '';
-      const title = document.getElementById('task-title').value.trim() || (wbName ? `${wbName}${label ? ` ${label}` : ''}` : '');
-      if (!title) return;
-      data.tasks.push({ id: Date.now(), subject: sub, title, status: document.getElementById('task-status').value, workbook: wbName || '', pages: wbName ? pages : '', dueDate: selectedScheduleDate });
-      document.getElementById('task-title').value = ''; document.getElementById('task-pages').value = ''; save(); renderTasks(); renderCalendar(); closeModal('task-modal'); showToast('タスクを追加しました');
-    });
+    document.getElementById('task-form').addEventListener('submit', e => { e.preventDefault(); const sub = document.getElementById('task-subject').value, wbName = document.getElementById('task-workbook').value, pages = document.getElementById('task-pages').value.trim(), wb = (data.workbooks[sub] || []).find(w => w.name === wbName), label = pages ? formatUnitLabel(wb, pages) : '', title = document.getElementById('task-title').value.trim() || (wbName ? `${wbName}${label ? ` ${label}` : ''}` : ''); if (!title) return; data.tasks.push({ id: Date.now(), subject: sub, title, status: document.getElementById('task-status').value, workbook: wbName || '', pages: wbName ? pages : '', dueDate: selectedScheduleDate }); document.getElementById('task-title').value = ''; document.getElementById('task-pages').value = ''; save(); renderTasks(); renderCalendar(); closeModal('task-modal'); showToast('タスクを追加しました'); });
 
     // 記録＆ワーク進捗
     function syncRecordWorkbooks() { document.getElementById('rec-workbook').innerHTML = (data.workbooks[document.getElementById('rec-subject').value] || []).map(w => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`).join(''); }
@@ -1144,77 +1016,48 @@
     }
     const ratingLabel = { great: '◎ バッチリ', good: '◯ だいたいOK', hard: '△ 要復習' }, ratingBadge = { great: 'bg-emerald-100 text-emerald-700', good: 'bg-sky-100 text-sky-700', hard: 'bg-amber-100 text-amber-700' };
     function renderRecords() {
-      document.getElementById('record-list').innerHTML = data.records.length ? data.records.map(r => {
-        const wb = (data.workbooks[r.subject] || []).find(w => w.name === r.workbook);
-        return `<div class="py-3 flex flex-wrap items-center justify-between gap-2"><div><span class="text-sm text-slate-400 mr-2">${escapeHtml(r.date)}</span><span class="text-base font-bold">${escapeHtml(r.workbook)} ${escapeHtml(formatUnitLabel(wb, r.pages))}</span><p class="text-sm text-slate-500">${escapeHtml(r.memo || '')}</p></div><div class="flex items-center gap-2"><span class="text-sm text-slate-500">${r.minutes}分</span><span class="text-sm font-bold px-3 py-1 rounded-lg ${ratingBadge[r.rating]}">${ratingLabel[r.rating]}</span><button onclick="openEditRecord(${r.id})" class="text-sm text-sky-600">編集</button><button onclick="deleteRecord(${r.id})" class="text-sm text-rose-500">削除</button></div></div>`;
-      }).join('') : '<p class="text-sm text-slate-400 py-4 text-center">記録なし</p>';
+      document.getElementById('record-list').innerHTML = data.records.length ? data.records.map(r => { const wb = (data.workbooks[r.subject] || []).find(w => w.name === r.workbook); return `<div class="py-3 flex flex-wrap items-center justify-between gap-2"><div><span class="text-sm text-slate-400 mr-2">${escapeHtml(r.date)}</span><span class="text-base font-bold">${escapeHtml(r.workbook)} ${escapeHtml(formatUnitLabel(wb, r.pages))}</span><p class="text-sm text-slate-500">${escapeHtml(r.memo || '')}</p></div><div class="flex items-center gap-2"><span class="text-sm text-slate-500">${r.minutes}分</span><span class="text-sm font-bold px-3 py-1 rounded-lg ${ratingBadge[r.rating]}">${ratingLabel[r.rating]}</span><button onclick="openEditRecord(${r.id})" class="text-sm text-sky-600">編集</button><button onclick="deleteRecord(${r.id})" class="text-sm text-rose-500">削除</button></div></div>`; }).join('') : '<p class="text-sm text-slate-400 py-4 text-center">記録なし</p>';
       updateStats();
     }
     window.openEditRecord = (id) => { const r = data.records.find(x => x.id === id); if (!r) return; editingRecordId = id; document.getElementById('edit-rec-subject').value = r.subject; document.getElementById('edit-rec-workbook').innerHTML = (data.workbooks[r.subject] || []).map(w => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`).join(''); document.getElementById('edit-rec-workbook').value = r.workbook; document.getElementById('edit-rec-pages').value = r.pages; document.getElementById('edit-rec-minutes').value = r.minutes; document.getElementById('edit-rec-rating').value = r.rating; document.getElementById('edit-rec-memo').value = r.memo || ''; openModal('edit-record-modal'); };
     document.getElementById('close-edit-record-modal').addEventListener('click', () => closeModal('edit-record-modal'));
-    document.getElementById('edit-record-form').addEventListener('submit', e => { e.preventDefault(); const idx = data.records.findIndex(x => x.id === editingRecordId); if (idx === -1) return; data.records[idx] = { ...data.records[idx], subject: document.getElementById('edit-rec-subject').value, workbook: document.getElementById('edit-rec-workbook').value, pages: document.getElementById('edit-rec-pages').value.trim(), minutes: Number(document.getElementById('edit-rec-minutes').value) || 0, rating: document.getElementById('edit-rec-rating').value, memo: document.getElementById('edit-rec-memo').value.trim() }; save(); renderRecords(); closeModal('edit-record-modal'); });
-    window.deleteRecord = (id) => { data.records = data.records.filter(x => x.id !== id); save(); renderRecords(); };
+    document.getElementById('edit-record-form').addEventListener('submit', e => { e.preventDefault(); const idx = data.records.findIndex(x => x.id === editingRecordId); if (idx === -1) return; data.records[idx] = { ...data.records[idx], subject: document.getElementById('edit-rec-subject').value, workbook: document.getElementById('edit-rec-workbook').value, pages: document.getElementById('edit-rec-pages').value.trim(), minutes: Number(document.getElementById('edit-rec-minutes').value) || 0, rating: document.getElementById('edit-rec-rating').value, memo: document.getElementById('edit-rec-memo').value.trim() }; save(); renderRecords(); renderProjects(); closeModal('edit-record-modal'); });
+    window.deleteRecord = (id) => { data.records = data.records.filter(x => x.id !== id); save(); renderRecords(); renderProjects(); };
     document.getElementById('record-form').addEventListener('submit', e => { e.preventDefault(); addRecordAndApplyProgress({ subject: document.getElementById('rec-subject').value, workbook: document.getElementById('rec-workbook').value, pages: document.getElementById('rec-pages').value.trim(), rating: document.getElementById('rec-rating').value, minutes: Number(document.getElementById('rec-minutes').value) || 0, memo: document.getElementById('rec-memo').value.trim() }); document.getElementById('rec-pages').value = ''; document.getElementById('rec-memo').value = ''; showToast('記録を保存しました'); });
 
-    const cycle = ['', 'hard', 'good', 'great'], cellStyle = { '': 'bg-slate-100 text-slate-600 border-slate-200', 'hard': 'bg-amber-300 text-amber-900 border-amber-400', 'good': 'bg-sky-400 text-white border-sky-500', 'great': 'bg-emerald-500 text-white border-emerald-600' };
     document.getElementById('toggle-reset-mode').addEventListener('click', e => { resetMode = !resetMode; e.currentTarget.textContent = `回数リセットモード: ${resetMode ? 'ON' : 'OFF'}`; });
-    function openResetModal(p) { const wb = (data.workbooks[document.getElementById('prog-subject').value] || [])[currentWorkbookIdx]; if (!wb) return; pendingResetPage = p; document.getElementById('reset-modal-title').textContent = `${formatUnitLabel(wb, p)} のリセット`; document.getElementById('reset-modal-desc').textContent = `現在の回数: ${Number(wb.counts?.[String(p)]) || 0}回`; openModal('reset-page-modal'); }
-    document.getElementById('close-reset-modal').addEventListener('click', () => closeModal('reset-page-modal'));
-    document.getElementById('reset-count-only-btn').addEventListener('click', () => { const wb = (data.workbooks[document.getElementById('prog-subject').value] || [])[currentWorkbookIdx]; if (!wb) return; wb.counts = wb.counts || {}; wb.counts[String(pendingResetPage)] = 0; save(); renderProgress(); renderProjects(); closeModal('reset-page-modal'); });
-    document.getElementById('reset-both-btn').addEventListener('click', () => { const wb = (data.workbooks[document.getElementById('prog-subject').value] || [])[currentWorkbookIdx]; if (!wb) return; wb.counts = wb.counts || {}; wb.progress = wb.progress || {}; wb.counts[String(pendingResetPage)] = 0; delete wb.progress[String(pendingResetPage)]; save(); renderProgress(); renderProjects(); closeModal('reset-page-modal'); });
-
-    function updateWorkbookPreview() {
-      const prefix = document.getElementById('edit-wb-prefix').value, suffix = document.getElementById('edit-wb-suffix').value;
-      document.getElementById('edit-wb-preview').textContent = [1, 2, 3].map(n => formatUnitLabel({ unitPrefix: prefix, unitSuffix: suffix }, n)).join(', ');
+    function openResetModalForWorkbook(subject, workbookName, page) {
+      const wb = (data.workbooks[subject] || []).find(w => w.name === workbookName); if (!wb) return;
+      pendingResetTarget = { subject, workbookName, page };
+      document.getElementById('reset-modal-title').textContent = `${workbookName}：${formatUnitLabel(wb, page)} のリセット`;
+      document.getElementById('reset-modal-desc').textContent = `現在の回数: ${Number(wb.counts?.[String(page)]) || 0}回`;
+      openModal('reset-page-modal');
     }
-    document.getElementById('prog-rename-wb').addEventListener('click', () => {
-      const sub = document.getElementById('prog-subject').value, wb = (data.workbooks[sub] || [])[currentWorkbookIdx]; if (!wb) return;
-      const prefix = wb.unitPrefix ?? 'P.', suffix = wb.unitSuffix ?? '';
-      document.getElementById('edit-wb-name').value = wb.name; document.getElementById('edit-wb-prefix').value = prefix; document.getElementById('edit-wb-suffix').value = suffix;
-      document.getElementById('edit-wb-preset').value = detectPresetKey(prefix, suffix); updateWorkbookPreview(); openModal('edit-workbook-modal');
-    });
+    window.openResetModalForWorkbook = openResetModalForWorkbook;
+    document.getElementById('close-reset-modal').addEventListener('click', () => closeModal('reset-page-modal'));
+    document.getElementById('reset-count-only-btn').addEventListener('click', () => { if (!pendingResetTarget) return; const wb = (data.workbooks[pendingResetTarget.subject] || []).find(w => w.name === pendingResetTarget.workbookName); if (!wb) return; wb.counts = wb.counts || {}; wb.counts[String(pendingResetTarget.page)] = 0; save(); renderProgress(); renderProjects(); closeModal('reset-page-modal'); });
+    document.getElementById('reset-both-btn').addEventListener('click', () => { if (!pendingResetTarget) return; const wb = (data.workbooks[pendingResetTarget.subject] || []).find(w => w.name === pendingResetTarget.workbookName); if (!wb) return; wb.counts = wb.counts || {}; wb.progress = wb.progress || {}; wb.counts[String(pendingResetTarget.page)] = 0; delete wb.progress[String(pendingResetTarget.page)]; save(); renderProgress(); renderProjects(); closeModal('reset-page-modal'); });
+
+    function updateWorkbookPreview() { const prefix = document.getElementById('edit-wb-prefix').value, suffix = document.getElementById('edit-wb-suffix').value; document.getElementById('edit-wb-preview').textContent = [1, 2, 3].map(n => formatUnitLabel({ unitPrefix: prefix, unitSuffix: suffix }, n)).join(', '); }
+    document.getElementById('prog-rename-wb').addEventListener('click', () => { const sub = document.getElementById('prog-subject').value, wb = (data.workbooks[sub] || [])[currentWorkbookIdx]; if (!wb) return; const prefix = wb.unitPrefix ?? 'P.', suffix = wb.unitSuffix ?? ''; document.getElementById('edit-wb-name').value = wb.name; document.getElementById('edit-wb-prefix').value = prefix; document.getElementById('edit-wb-suffix').value = suffix; document.getElementById('edit-wb-preset').value = detectPresetKey(prefix, suffix); updateWorkbookPreview(); openModal('edit-workbook-modal'); });
     document.getElementById('edit-wb-preset').addEventListener('change', (e) => { const cfg = presetConfig[e.target.value]; if (!cfg) return; document.getElementById('edit-wb-prefix').value = cfg.unitPrefix; document.getElementById('edit-wb-suffix').value = cfg.unitSuffix; updateWorkbookPreview(); });
     ['edit-wb-prefix', 'edit-wb-suffix'].forEach(id => document.getElementById(id).addEventListener('input', () => { document.getElementById('edit-wb-preset').value = 'custom'; updateWorkbookPreview(); }));
     document.getElementById('cancel-edit-workbook').addEventListener('click', () => closeModal('edit-workbook-modal'));
-    document.getElementById('edit-workbook-form').addEventListener('submit', (e) => {
-      e.preventDefault(); const sub = document.getElementById('prog-subject').value, list = data.workbooks[sub] || [], wb = list[currentWorkbookIdx]; if (!wb) return;
-      const newName = document.getElementById('edit-wb-name').value.trim(); if (!newName) return;
-      if (list.some((w, i) => i !== currentWorkbookIdx && w.name === newName)) { showToast('同じ名前のワークがすでにあります'); return; }
-      const oldName = wb.name; wb.name = newName; wb.unitPrefix = document.getElementById('edit-wb-prefix').value; wb.unitSuffix = document.getElementById('edit-wb-suffix').value;
-      if (oldName !== newName) {
-        (data.records || []).forEach(r => { if (r.subject === sub && r.workbook === oldName) r.workbook = newName; });
-        (data.tasks || []).forEach(t => { if (t.subject === sub && t.workbook === oldName) t.workbook = newName; });
-        (data.projects || []).forEach(p => { (p.items || []).forEach(it => { if (it.subject === sub && it.workbook === oldName) it.workbook = newName; }); });
-      }
-      save(); renderAll(); closeModal('edit-workbook-modal'); showToast('ワークを更新しました');
-    });
+    document.getElementById('edit-workbook-form').addEventListener('submit', (e) => { e.preventDefault(); const sub = document.getElementById('prog-subject').value, list = data.workbooks[sub] || [], wb = list[currentWorkbookIdx]; if (!wb) return; const newName = document.getElementById('edit-wb-name').value.trim(); if (!newName) return; if (list.some((w, i) => i !== currentWorkbookIdx && w.name === newName)) { showToast('同じ名前のワークがすでにあります'); return; } const oldName = wb.name; wb.name = newName; wb.unitPrefix = document.getElementById('edit-wb-prefix').value; wb.unitSuffix = document.getElementById('edit-wb-suffix').value; if (oldName !== newName) { (data.records || []).forEach(r => { if (r.subject === sub && r.workbook === oldName) r.workbook = newName; }); (data.tasks || []).forEach(t => { if (t.subject === sub && t.workbook === oldName) t.workbook = newName; }); (data.projects || []).forEach(p => { (p.items || []).forEach(it => { if (it.subject === sub && it.workbook === oldName) it.workbook = newName; }); }); } save(); renderAll(); closeModal('edit-workbook-modal'); showToast('ワークを更新しました'); });
 
     function renderProgress() {
-      const sub = document.getElementById('prog-subject').value, wbs = data.workbooks[sub] || [];
-      if (currentWorkbookIdx >= wbs.length) currentWorkbookIdx = 0;
+      const sub = document.getElementById('prog-subject').value, wbs = data.workbooks[sub] || []; if (currentWorkbookIdx >= wbs.length) currentWorkbookIdx = 0;
       document.getElementById('workbook-tabs').innerHTML = wbs.map((w, i) => `<button onclick="selectWorkbook(${i})" class="px-3.5 py-1.5 rounded-xl text-sm font-bold border ${i === currentWorkbookIdx ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200'}">${escapeHtml(w.name)}</button>`).join('');
       const wb = wbs[currentWorkbookIdx]; if (!wb) return;
-      document.getElementById('prog-current-wb-title').textContent = `${sub}：${wb.name}`;
-      document.getElementById('prog-total-pages').value = wb.totalPages;
-      document.getElementById('prog-wb-count').textContent = data.records.filter(r => r.subject === sub && r.workbook === wb.name).length;
+      document.getElementById('prog-current-wb-title').textContent = `${sub}：${wb.name}`; document.getElementById('prog-total-pages').value = wb.totalPages; document.getElementById('prog-wb-count').textContent = data.records.filter(r => r.subject === sub && r.workbook === wb.name).length;
       let done = 0;
-      document.getElementById('progress-grid').innerHTML = Array.from({ length: wb.totalPages }, (_, i) => {
-        const p = i + 1, st = wb.progress?.[String(p)] || '', cnt = Number(wb.counts?.[String(p)]) || 0; if (st) done++;
-        return `<button type="button" onclick="handlePageClick(${p})" oncontextmenu="event.preventDefault();openResetModal(${p})" class="relative h-14 rounded-xl border font-bold text-sm px-1 truncate ${cellStyle[st] || cellStyle['']}">${escapeHtml(formatUnitLabel(wb, p))}${cnt > 0 ? `<span class="absolute -top-1.5 -right-1.5 bg-slate-800 text-white text-xs px-1.5 py-0.5 rounded-full">×${cnt}</span>` : ''}</button>`;
-      }).join('');
-      const pct = Math.round((done / wb.totalPages) * 100);
-      document.getElementById('prog-summary').textContent = `取り組み済み: ${done} / ${wb.totalPages}`;
-      document.getElementById('prog-percent').textContent = `${pct}%`; document.getElementById('prog-bar').style.width = `${pct}%`;
+      document.getElementById('progress-grid').innerHTML = Array.from({ length: wb.totalPages }, (_, i) => { const p = i + 1, st = wb.progress?.[String(p)] || '', cnt = Number(wb.counts?.[String(p)]) || 0; if (st) done++; return `<button type="button" onclick="handlePageClick(${p})" oncontextmenu="event.preventDefault();openResetModalForWorkbook('${escapeAttr(sub)}','${escapeAttr(wb.name)}',${p})" class="relative h-14 rounded-xl border font-bold text-sm px-1 truncate ${cellStyle[st] || cellStyle['']}">${escapeHtml(formatUnitLabel(wb, p))}${cnt > 0 ? `<span class="absolute -top-1.5 -right-1.5 bg-slate-800 text-white text-xs px-1.5 py-0.5 rounded-full">×${cnt}</span>` : ''}</button>`; }).join('');
+      const pct = Math.round((done / wb.totalPages) * 100); document.getElementById('prog-summary').textContent = `取り組み済み: ${done} / ${wb.totalPages}`; document.getElementById('prog-percent').textContent = `${pct}%`; document.getElementById('prog-bar').style.width = `${pct}%`;
     }
     window.selectWorkbook = (i) => { currentWorkbookIdx = i; renderProgress(); };
-    window.handlePageClick = (p) => { if (resetMode) return openResetModal(p); const wb = (data.workbooks[document.getElementById('prog-subject').value] || [])[currentWorkbookIdx]; if (!wb) return; wb.progress = wb.progress || {}; const next = cycle[(cycle.indexOf(wb.progress[String(p)] || '') + 1) % cycle.length]; if (next) wb.progress[String(p)] = next; else delete wb.progress[String(p)]; save(); renderProgress(); renderProjects(); };
+    window.handlePageClick = (p) => { const sub = document.getElementById('prog-subject').value, wb = (data.workbooks[sub] || [])[currentWorkbookIdx]; if (!wb) return; if (resetMode) return openResetModalForWorkbook(sub, wb.name, p); cycleWorkbookPageProgress(sub, wb.name, p, { logRecord: false }); };
     document.getElementById('prog-subject').addEventListener('change', () => { currentWorkbookIdx = 0; renderProgress(); });
-    document.getElementById('add-workbook-form').addEventListener('submit', e => {
-      e.preventDefault(); const sub = document.getElementById('prog-subject').value;
-      const cfg = presetConfig[document.getElementById('new-wb-preset').value] || presetConfig.page;
-      data.workbooks[sub].push({ name: document.getElementById('new-wb-name').value.trim(), totalPages: Math.max(1, Math.min(300, Number(document.getElementById('new-wb-pages').value) || 30)), unitPrefix: cfg.unitPrefix, unitSuffix: cfg.unitSuffix, progress: {}, counts: {} });
-      currentWorkbookIdx = data.workbooks[sub].length - 1; document.getElementById('new-wb-name').value = ''; save(); renderProgress(); syncTaskWorkbooks(); syncBulkHomeworkWorkbooks(); syncRecordWorkbooks();
-    });
+    document.getElementById('add-workbook-form').addEventListener('submit', e => { e.preventDefault(); const sub = document.getElementById('prog-subject').value, cfg = presetConfig[document.getElementById('new-wb-preset').value] || presetConfig.page; data.workbooks[sub].push({ name: document.getElementById('new-wb-name').value.trim(), totalPages: Math.max(1, Math.min(300, Number(document.getElementById('new-wb-pages').value) || 30)), unitPrefix: cfg.unitPrefix, unitSuffix: cfg.unitSuffix, progress: {}, counts: {} }); currentWorkbookIdx = data.workbooks[sub].length - 1; document.getElementById('new-wb-name').value = ''; save(); renderProgress(); syncTaskWorkbooks(); syncBulkHomeworkWorkbooks(); syncRecordWorkbooks(); });
     document.getElementById('prog-save-pages').addEventListener('click', () => { const wb = (data.workbooks[document.getElementById('prog-subject').value] || [])[currentWorkbookIdx]; if (!wb) return; wb.totalPages = Math.max(1, Math.min(300, Number(document.getElementById('prog-total-pages').value) || 50)); save(); renderProgress(); });
     document.getElementById('prog-delete-wb').addEventListener('click', () => { const sub = document.getElementById('prog-subject').value; if (data.workbooks[sub].length <= 1) return; data.workbooks[sub].splice(currentWorkbookIdx, 1); currentWorkbookIdx = 0; save(); renderProgress(); });
 
@@ -1226,45 +1069,32 @@
     document.getElementById('edit-project-form').addEventListener('submit', e => { e.preventDefault(); const p = data.projects[currentProjectIdx]; if (!p) return; p.title = document.getElementById('edit-proj-title').value.trim(); p.due = document.getElementById('edit-proj-due').value; save(); renderProjects(); closeModal('edit-project-modal'); showToast('プロジェクトを更新しました'); });
     window.deleteCurrentProject = () => { if (data.projects.length <= 1) { showToast('最後の1つは削除できません'); return; } data.projects.splice(currentProjectIdx, 1); currentProjectIdx = 0; save(); renderProjects(); };
     window.syncProjectWorkbooks = () => { const sub = document.getElementById('proj-item-subject')?.value, sel = document.getElementById('proj-item-wb'); if (!sub || !sel) return; sel.innerHTML = `<option value="">ワーク連動なし</option>` + (data.workbooks[sub] || []).map(w => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`).join(''); };
-    window.addProjectItem = (e) => {
-      e.preventDefault(); const p = data.projects[currentProjectIdx]; if (!p) return;
-      const subject = document.getElementById('proj-item-subject').value, workbook = document.getElementById('proj-item-wb').value, pages = document.getElementById('proj-item-pages').value.trim();
-      const wb = (data.workbooks[subject] || []).find(w => w.name === workbook);
-      const label = pages ? formatUnitLabel(wb, pages) : '';
-      const title = document.getElementById('proj-item-title').value.trim() || (workbook ? `${workbook}${label ? ` ${label}` : ''}` : '');
-      if (!title) return;
-      p.items.push({ id: Date.now(), subject, title, workbook, pages, done: false }); save(); renderProjects();
-    };
+    window.addProjectItem = (e) => { e.preventDefault(); const p = data.projects[currentProjectIdx]; if (!p) return; const subject = document.getElementById('proj-item-subject').value, workbook = document.getElementById('proj-item-wb').value, pages = document.getElementById('proj-item-pages').value.trim(), wb = (data.workbooks[subject] || []).find(w => w.name === workbook), label = pages ? formatUnitLabel(wb, pages) : '', title = document.getElementById('proj-item-title').value.trim() || (workbook ? `${workbook}${label ? ` ${label}` : ''}` : ''); if (!title) return; p.items.push({ id: Date.now(), subject, title, workbook, pages, done: false }); save(); renderProjects(); };
     window.toggleProjectItem = (id) => { const p = data.projects[currentProjectIdx], it = p?.items.find(x => x.id === id); if (it) { it.done = !it.done; save(); renderProjects(); } };
     window.deleteProjectItem = (id) => { const p = data.projects[currentProjectIdx]; if (!p) return; p.items = p.items.filter(x => x.id !== id); save(); renderProjects(); };
     window.toggleProjectMiniPage = (subject, workbookName, page) => {
-      const wb = (data.workbooks[subject] || []).find(w => w.name === workbookName); if (!wb) return;
-      wb.progress = wb.progress || {}; const key = String(page);
-      const next = cycle[(cycle.indexOf(wb.progress[key] || '') + 1) % cycle.length];
-      if (next) wb.progress[key] = next; else delete wb.progress[key];
-      save(); renderProgress(); renderProjects();
+      if (resetMode) return openResetModalForWorkbook(subject, workbookName, page);
+      const logRecord = Boolean(document.getElementById('proj-log-records-toggle')?.checked);
+      cycleWorkbookPageProgress(subject, workbookName, page, { logRecord });
     };
     function getProjectItemStats(it) {
       if (!it.workbook || !it.pages) return { done: it.done ? 1 : 0, total: 1, pages: [] };
       const pages = parsePages(it.pages); if (!pages.length) return { done: it.done ? 1 : 0, total: 1, pages: [] };
       const wb = (data.workbooks[it.subject] || []).find(w => w.name === it.workbook);
-      const doneCount = pages.filter(p => Boolean(wb?.progress?.[String(p)])).length;
-      return { done: doneCount, total: pages.length, pages, wb };
+      return { done: pages.filter(p => Boolean(wb?.progress?.[String(p)])).length, total: pages.length, pages, wb };
     }
     function renderTodayProjectBar() {
       const el = document.getElementById('today-proj-text'), p = data.projects[currentProjectIdx] || data.projects[0];
       if (!p) { el.textContent = 'テスト・課題を確認する'; return; }
       let d = 0, t = 0; (p.items || []).forEach(it => { const st = getProjectItemStats(it); d += st.done; t += st.total; });
-      const pct = t ? Math.round((d / t) * 100) : 0;
-      el.textContent = `進行中: ${p.title}（${pct}% / ${d}/${t}）`;
+      el.textContent = `進行中: ${p.title}（${t ? Math.round((d / t) * 100) : 0}% / ${d}/${t}）`;
     }
     function renderProjects() {
       if (currentProjectIdx >= data.projects.length) currentProjectIdx = 0;
       document.getElementById('project-tabs').innerHTML = data.projects.map((p, i) => `<button onclick="selectProject(${i})" class="px-3.5 py-1.5 rounded-xl text-sm font-bold border ${i === currentProjectIdx ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200'}">${escapeHtml(p.title)}</button>`).join('');
       const p = data.projects[currentProjectIdx]; renderTodayProjectBar(); if (!p) { document.getElementById('project-detail').innerHTML = ''; return; }
       let totalUnits = 0, doneUnits = 0; (p.items || []).forEach(it => { const st = getProjectItemStats(it); totalUnits += st.total; doneUnits += st.done; });
-      const pct = totalUnits ? Math.round((doneUnits / totalUnits) * 100) : 0, diff = calcDaysLeft(p.due);
-      const subjectOptions = ['宿題', '漢検', '英語', '数学', '国語', '理科', '社会'].map(s => `<option value="${s}">${s}</option>`).join('');
+      const pct = totalUnits ? Math.round((doneUnits / totalUnits) * 100) : 0, diff = calcDaysLeft(p.due), subjectOptions = ['宿題', '漢検', '英語', '数学', '国語', '理科', '社会'].map(s => `<option value="${s}">${s}</option>`).join('');
       document.getElementById('project-detail').innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50/60 border border-indigo-100 rounded-xl px-4 py-3 text-sm">
           <div><span class="font-bold text-slate-800 text-base">${escapeHtml(p.title)}</span><span class="ml-2 text-indigo-700 font-bold">期限: ${p.due}（${diff > 0 ? `あと${diff}日` : diff === 0 ? '今日が期限' : `${Math.abs(diff)}日超過`}）</span></div>
@@ -1284,7 +1114,7 @@
         <div class="space-y-2.5">
           ${p.items.length ? p.items.map(it => {
             const st = getProjectItemStats(it);
-            const miniGrid = st.pages.length ? `<div class="mt-2.5 grid grid-cols-5 sm:grid-cols-10 gap-1.5">${st.pages.map(pg => { const status = st.wb?.progress?.[String(pg)] || '', cnt = Number(st.wb?.counts?.[String(pg)]) || 0; return `<button type="button" onclick="toggleProjectMiniPage('${escapeAttr(it.subject)}','${escapeAttr(it.workbook)}',${pg})" class="relative h-10 rounded-lg border text-sm font-bold px-1 truncate transition hover:scale-105 ${cellStyle[status] || cellStyle['']}">${escapeHtml(formatUnitLabel(st.wb, pg))}${cnt > 0 ? `<span class="absolute -top-1 -right-1 bg-slate-800 text-white text-xs px-1 rounded-full leading-tight">×${cnt}</span>` : ''}</button>`; }).join('')}</div>` : '';
+            const miniGrid = st.pages.length ? `<div class="mt-2.5 grid grid-cols-5 sm:grid-cols-10 gap-1.5">${st.pages.map(pg => { const status = st.wb?.progress?.[String(pg)] || '', cnt = Number(st.wb?.counts?.[String(pg)]) || 0; return `<button type="button" onclick="toggleProjectMiniPage('${escapeAttr(it.subject)}','${escapeAttr(it.workbook)}',${pg})" oncontextmenu="event.preventDefault();openResetModalForWorkbook('${escapeAttr(it.subject)}','${escapeAttr(it.workbook)}',${pg})" class="relative h-10 rounded-lg border text-sm font-bold px-1 truncate transition hover:scale-105 ${cellStyle[status] || cellStyle['']}">${escapeHtml(formatUnitLabel(st.wb, pg))}${cnt > 0 ? `<span class="absolute -top-1 -right-1 bg-slate-800 text-white text-xs px-1 rounded-full leading-tight">×${cnt}</span>` : ''}</button>`; }).join('')}</div>` : '';
             const allDone = st.pages.length ? st.done === st.total : it.done;
             const rangeLabel = it.workbook && it.pages ? `${it.workbook} ${formatUnitLabel(st.wb, it.pages)}（${st.done}/${st.total}）` : '';
             return `<div class="border border-slate-200 rounded-xl p-3.5 bg-white"><div class="flex items-center justify-between gap-2 text-sm"><label class="flex items-center gap-2 cursor-pointer flex-wrap"><input type="checkbox" ${allDone ? 'checked' : ''} ${st.pages.length ? 'disabled' : ''} onchange="toggleProjectItem(${it.id})" /><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${subjectColor[it.subject] || 'bg-slate-100'}">${escapeHtml(it.subject || '宿題')}</span><span class="${allDone ? 'line-through text-slate-400' : 'text-slate-800 font-bold'}">${escapeHtml(it.title)}</span>${rangeLabel ? `<span class="text-xs text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded font-medium">${escapeHtml(rangeLabel)}</span>` : ''}</label><button type="button" onclick="deleteProjectItem(${it.id})" class="text-xs text-slate-300 hover:text-rose-500">削除</button></div>${miniGrid}</div>`;
