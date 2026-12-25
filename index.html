@@ -420,7 +420,7 @@
   <div id="complete-record-modal" class="fixed inset-0 z-40 bg-slate-900/40 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div>
-        <h2 class="font-bold text-slate-800 text-lg">おつかれさま！学習記録・進捗に反映しますか？</h2>
+        <h2 class="font-bold text-slate-800 text-lg" id="comp-modal-title">おつかれさま！学習記録・進捗に反映しますか？</h2>
         <p class="text-sm text-slate-500 mt-1" id="comp-task-label"></p>
       </div>
       <form id="complete-record-form" class="space-y-3">
@@ -439,9 +439,9 @@
         </div>
         <input type="text" id="comp-memo" placeholder="メモ（任意）" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" />
         <div class="flex flex-wrap justify-between gap-2 pt-2">
-          <button type="button" id="cancel-complete-record" class="px-4 py-2 text-sm rounded-lg border border-rose-200 text-rose-600">キャンセル（戻す）</button>
+          <button type="button" id="cancel-complete-record" class="px-4 py-2 text-sm rounded-lg border border-rose-200 text-rose-600">キャンセル</button>
           <div class="flex gap-2">
-            <button type="button" id="skip-complete-record" class="px-4 py-2 text-sm rounded-lg border border-slate-200 text-slate-600">記録せず完了だけ</button>
+            <button type="button" id="skip-complete-record" class="px-4 py-2 text-sm rounded-lg border border-slate-200 text-slate-600">記録せず進捗だけ</button>
             <button type="submit" class="px-4 py-2 text-sm rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-medium">記録と進捗に反映</button>
           </div>
         </div>
@@ -630,15 +630,9 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="font-bold text-lg text-slate-800">ワークの進捗（習熟度マップ）</h2>
-            <p class="text-sm text-slate-500 mt-0.5">タップで習熟度を切替（記録にも連動）。右クリックまたはリセットモードで戻せます。</p>
+            <p class="text-sm text-slate-500 mt-0.5">タップで記録・進捗フォームを開きます。右クリックまたはリセットモードで戻せます。</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <label class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 cursor-pointer">
-              <input type="checkbox" id="prog-log-records-toggle" checked />
-              <span>タップで記録にも反映</span>
-            </label>
-            <button type="button" id="toggle-reset-mode" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-700">回数リセットモード: OFF</button>
-          </div>
+          <button type="button" id="toggle-reset-mode" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-700">回数リセットモード: OFF</button>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
@@ -1081,7 +1075,6 @@
       wb.progress = wb.progress || {};
       const pageSet = new Set(targetPages.map(String));
       pageSet.forEach(p => { delete wb.progress[p]; });
-      // records は unshift で先頭が最新
       for (let i = data.records.length - 1; i >= 0; i--) {
         const r = data.records[i];
         if (r.subject !== subject || r.workbook !== workbookName) continue;
@@ -1091,7 +1084,7 @@
         });
       }
     }
-    function cycleWorkbookPageProgress(subject, workbookName, page, { logRecord = true, sourceLabel = '進捗マスから連動' } = {}) {
+    function cycleWorkbookPageProgress(subject, workbookName, page, { logRecord = false, sourceLabel = '進捗マスから連動' } = {}) {
       const wb = (data.workbooks[subject] || []).find(w => w.name === workbookName); if (!wb) return;
       wb.progress = wb.progress || {}; wb.counts = wb.counts || {};
       const key = String(page), prev = wb.progress[key] || '', next = cycle[(cycle.indexOf(prev) + 1) % cycle.length];
@@ -1108,17 +1101,56 @@
     }
 
     function openCompleteModal(ctx) {
-      pendingCompleteContext = ctx; const wb = (data.workbooks[ctx.payload.subject] || []).find(w => w.name === ctx.payload.workbook);
+      pendingCompleteContext = ctx;
+      const wb = (data.workbooks[ctx.payload.subject] || []).find(w => w.name === ctx.payload.workbook);
+      const isWorkbookCell = ctx.source === 'workbook-page';
+      document.getElementById('comp-modal-title').textContent = isWorkbookCell ? 'このマスの学習を記録・進捗に反映しますか？' : 'おつかれさま！学習記録・進捗に反映しますか？';
       document.getElementById('comp-task-label').textContent = `${ctx.payload.subject} / ${ctx.payload.workbook} ${formatUnitLabel(wb, ctx.payload.pages)}`;
+      const currentRating = isWorkbookCell ? (wb?.progress?.[String(ctx.payload.pages)] || 'great') : 'great';
+      document.getElementById('comp-rating').value = currentRating === '' ? 'great' : currentRating;
+      document.getElementById('comp-minutes').value = isWorkbookCell ? 15 : 20;
+      document.getElementById('comp-memo').value = '';
+      document.getElementById('cancel-complete-record').textContent = isWorkbookCell ? 'キャンセル' : 'キャンセル（戻す）';
       const pages = parsePages(ctx.payload.pages), box = document.getElementById('comp-per-page-box'), list = document.getElementById('comp-per-page-list');
-      if (pages.length > 1) { box.classList.remove('hidden'); list.innerHTML = pages.map(p => `<div class="flex items-center justify-between bg-white border rounded-lg px-2.5 py-1.5 text-sm"><span>${escapeHtml(formatUnitLabel(wb, p))}</span><select data-page="${p}" class="comp-page-rating border rounded px-1.5 py-0.5"><option value="great">◎</option><option value="good">◯</option><option value="hard">△</option></select></div>`).join(''); } else box.classList.add('hidden');
+      if (pages.length > 1) {
+        box.classList.remove('hidden');
+        list.innerHTML = pages.map(p => `<div class="flex items-center justify-between bg-white border rounded-lg px-2.5 py-1.5 text-sm"><span>${escapeHtml(formatUnitLabel(wb, p))}</span><select data-page="${p}" class="comp-page-rating border rounded px-1.5 py-0.5"><option value="great">◎</option><option value="good">◯</option><option value="hard">△</option></select></div>`).join('');
+      } else box.classList.add('hidden');
       openModal('complete-record-modal');
     }
     document.getElementById('apply-bulk-rating-btn').addEventListener('click', () => { const b = document.getElementById('comp-rating').value; document.querySelectorAll('.comp-page-rating').forEach(s => s.value = b); });
-    document.getElementById('cancel-complete-record').addEventListener('click', () => { if (!pendingCompleteContext) return; const t = data.tasks.find(x => x.id === pendingCompleteContext.taskId); if (t) t.status = pendingCompleteContext.prevStatus; save(); renderTasks(); closeModal('complete-record-modal'); });
-    document.getElementById('skip-complete-record').addEventListener('click', () => closeModal('complete-record-modal'));
-    document.getElementById('complete-record-form').addEventListener('submit', e => { e.preventDefault(); if (!pendingCompleteContext) return; const per = {}; document.querySelectorAll('.comp-page-rating').forEach(s => per[Number(s.dataset.page)] = s.value); addRecordAndApplyProgress({ ...pendingCompleteContext.payload, rating: document.getElementById('comp-rating').value, perPageRatings: per, minutes: Number(document.getElementById('comp-minutes').value) || 0, memo: document.getElementById('comp-memo').value.trim() }); closeModal('complete-record-modal'); showToast('記録と進捗に反映しました'); });
-    window.moveTask = (id, status) => { const t = data.tasks.find(x => x.id === id); if (!t) return; const prev = t.status; t.status = status; save(); renderTasks(); renderCalendar(); if (status === 'done' && prev !== 'done' && t.workbook && t.pages) openCompleteModal({ taskId: t.id, prevStatus: prev, payload: { subject: t.subject, workbook: t.workbook, pages: t.pages } }); };
+    document.getElementById('cancel-complete-record').addEventListener('click', () => {
+      if (pendingCompleteContext?.source === 'task' && pendingCompleteContext.taskId) {
+        const t = data.tasks.find(x => x.id === pendingCompleteContext.taskId);
+        if (t) t.status = pendingCompleteContext.prevStatus;
+        save(); renderTasks();
+      }
+      pendingCompleteContext = null;
+      closeModal('complete-record-modal');
+    });
+    document.getElementById('skip-complete-record').addEventListener('click', () => {
+      if (pendingCompleteContext?.source === 'workbook-page') {
+        const { subject, workbook, pages } = pendingCompleteContext.payload;
+        cycleWorkbookPageProgress(subject, workbook, pages, { logRecord: false });
+      }
+      pendingCompleteContext = null;
+      closeModal('complete-record-modal');
+    });
+    document.getElementById('complete-record-form').addEventListener('submit', e => {
+      e.preventDefault(); if (!pendingCompleteContext) return;
+      const per = {}; document.querySelectorAll('.comp-page-rating').forEach(s => per[Number(s.dataset.page)] = s.value);
+      addRecordAndApplyProgress({
+        ...pendingCompleteContext.payload,
+        rating: document.getElementById('comp-rating').value,
+        perPageRatings: per,
+        minutes: Number(document.getElementById('comp-minutes').value) || 0,
+        memo: document.getElementById('comp-memo').value.trim()
+      });
+      pendingCompleteContext = null;
+      closeModal('complete-record-modal');
+      showToast('記録と進捗に反映しました');
+    });
+    window.moveTask = (id, status) => { const t = data.tasks.find(x => x.id === id); if (!t) return; const prev = t.status; t.status = status; save(); renderTasks(); renderCalendar(); if (status === 'done' && prev !== 'done' && t.workbook && t.pages) openCompleteModal({ source: 'task', taskId: t.id, prevStatus: prev, payload: { subject: t.subject, workbook: t.workbook, pages: t.pages } }); };
     window.deleteTask = (id) => { data.tasks = data.tasks.filter(t => t.id !== id); save(); renderTasks(); renderCalendar(); };
     document.getElementById('task-form').addEventListener('submit', e => { e.preventDefault(); const sub = document.getElementById('task-subject').value, wbName = document.getElementById('task-workbook').value, pages = document.getElementById('task-pages').value.trim(), wb = (data.workbooks[sub] || []).find(w => w.name === wbName), label = pages ? formatUnitLabel(wb, pages) : '', title = document.getElementById('task-title').value.trim() || (wbName ? `${wbName}${label ? ` ${label}` : ''}` : ''); if (!title) return; data.tasks.push({ id: Date.now(), subject: sub, title, status: document.getElementById('task-status').value, workbook: wbName || '', pages: wbName ? pages : '', dueDate: selectedScheduleDate }); document.getElementById('task-title').value = ''; document.getElementById('task-pages').value = ''; save(); renderTasks(); renderCalendar(); closeModal('task-modal'); showToast('タスクを追加しました'); });
 
@@ -1198,7 +1230,12 @@
       const pct = Math.round((done / wb.totalPages) * 100); document.getElementById('prog-summary').textContent = `取り組み済み: ${done} / ${wb.totalPages}`; document.getElementById('prog-percent').textContent = `${pct}%`; document.getElementById('prog-bar').style.width = `${pct}%`;
     }
     window.selectWorkbook = (i) => { currentWorkbookIdx = i; renderProgress(); };
-    window.handlePageClick = (p) => { const sub = document.getElementById('prog-subject').value, wb = (data.workbooks[sub] || [])[currentWorkbookIdx]; if (!wb) return; if (resetMode) return openResetModalForWorkbook(sub, wb.name, p); const logRecord = Boolean(document.getElementById('prog-log-records-toggle')?.checked); cycleWorkbookPageProgress(sub, wb.name, p, { logRecord, sourceLabel: 'ワーク進捗から連動' }); };
+    window.handlePageClick = (p) => {
+      const sub = document.getElementById('prog-subject').value, wb = (data.workbooks[sub] || [])[currentWorkbookIdx];
+      if (!wb) return;
+      if (resetMode) return openResetModalForWorkbook(sub, wb.name, p);
+      openCompleteModal({ source: 'workbook-page', payload: { subject: sub, workbook: wb.name, pages: String(p) } });
+    };
     document.getElementById('prog-subject').addEventListener('change', () => { currentWorkbookIdx = 0; renderProgress(); });
     document.getElementById('add-workbook-form').addEventListener('submit', e => { e.preventDefault(); const sub = document.getElementById('prog-subject').value, cfg = presetConfig[document.getElementById('new-wb-preset').value] || presetConfig.page; data.workbooks[sub].push({ name: document.getElementById('new-wb-name').value.trim(), totalPages: Math.max(1, Math.min(300, Number(document.getElementById('new-wb-pages').value) || 30)), unitPrefix: cfg.unitPrefix, unitSuffix: cfg.unitSuffix, progress: {}, counts: {} }); currentWorkbookIdx = data.workbooks[sub].length - 1; document.getElementById('new-wb-name').value = ''; save(); renderProgress(); syncTaskWorkbooks(); syncBulkHomeworkWorkbooks(); syncRecordWorkbooks(); });
     document.getElementById('prog-save-pages').addEventListener('click', () => { const wb = (data.workbooks[document.getElementById('prog-subject').value] || [])[currentWorkbookIdx]; if (!wb) return; wb.totalPages = Math.max(1, Math.min(300, Number(document.getElementById('prog-total-pages').value) || 50)); save(); renderProgress(); });
