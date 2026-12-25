@@ -57,6 +57,7 @@
               <span id="sync-status" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium text-xs">未接続</span>
             </div>
             <button type="button" id="open-room-modal" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 font-medium text-slate-700">ルーム接続・合言葉設定</button>
+            <button type="button" id="open-subject-modal" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 font-medium text-slate-700">教科・カテゴリー編集・順番変更</button>
             <button type="button" id="open-countdown-modal" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 font-medium text-slate-700">カウントダウン追加・修正</button>
             <div class="border-t border-slate-100 pt-2 px-2 space-y-2 text-xs">
               <div class="flex items-center justify-between px-1">
@@ -79,6 +80,29 @@
       </div>
     </div>
   </header>
+
+  <!-- 教科・カテゴリー管理モーダル -->
+  <div id="subject-modal" class="fixed inset-0 z-40 bg-slate-900/40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-bold text-slate-800 text-lg">教科・カテゴリーの編集と順番変更</h2>
+          <p class="text-sm text-slate-500 mt-0.5">追加・名前変更・削除・上下移動がすべての画面に反映されます。</p>
+        </div>
+        <button type="button" id="close-subject-modal" class="px-3 py-1.5 text-sm rounded-lg border border-slate-200 text-slate-600">閉じる</button>
+      </div>
+      <form id="add-subject-form" class="flex flex-wrap gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm">
+        <input type="text" id="new-subject-name" placeholder="例: 情報 / 音楽 / 小論文" required class="flex-1 min-w-[160px] border border-slate-200 rounded-lg px-3 py-1.5 bg-white" />
+        <select id="new-subject-color" class="border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-slate-700">
+          <option value="emerald">緑</option><option value="sky">空色</option><option value="rose">赤</option>
+          <option value="amber">黄</option><option value="violet">紫</option><option value="pink">桃</option>
+          <option value="orange">橙</option><option value="teal">青緑</option>
+        </select>
+        <button type="submit" class="bg-emerald-500 hover:bg-emerald-600 text-white font-medium px-4 py-1.5 rounded-lg">＋ 追加</button>
+      </form>
+      <div id="subject-manage-list" class="space-y-2"></div>
+    </div>
+  </div>
 
   <!-- ルーム接続モーダル -->
   <div id="room-modal" class="fixed inset-0 z-40 bg-slate-900/40 hidden items-center justify-center p-4">
@@ -119,22 +143,18 @@
         <div>
           <label class="block font-medium text-slate-600 mb-1">マス表記プリセット</label>
           <select id="edit-wb-preset" class="w-full border border-slate-200 rounded-lg px-3 py-2 bg-white">
-            <option value="page">P.1（ページ）</option>
-            <option value="number">1（数字のみ）</option>
-            <option value="round">第1回（回数）</option>
-            <option value="no">No.1（番号）</option>
-            <option value="unit">Unit 1（ユニット）</option>
-            <option value="question">問1（問題）</option>
+            <option value="page">P.1（ページ）</option><option value="number">1（数字のみ）</option><option value="round">第1回（回数）</option>
+            <option value="no">No.1（番号）</option><option value="unit">Unit 1（ユニット）</option><option value="question">問1（問題）</option>
             <option value="custom">カスタム（接頭辞・接尾辞を指定）</option>
           </select>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-medium text-slate-600 mb-1">接頭辞（前につく文字）</label>
+            <label class="block font-medium text-slate-600 mb-1">接頭辞</label>
             <input type="text" id="edit-wb-prefix" placeholder="例: P. / 第 / Unit " class="w-full border border-slate-200 rounded-lg px-3 py-2" />
           </div>
           <div>
-            <label class="block font-medium text-slate-600 mb-1">接尾辞（後ろにつく文字）</label>
+            <label class="block font-medium text-slate-600 mb-1">接尾辞</label>
             <input type="text" id="edit-wb-suffix" placeholder="例: 回 / ページ" class="w-full border border-slate-200 rounded-lg px-3 py-2" />
           </div>
         </div>
@@ -188,10 +208,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block font-medium text-slate-600 mb-1">教科・カテゴリー</label>
-            <select id="task-subject" class="w-full border border-slate-200 rounded-lg px-3 py-2 bg-white">
-              <option value="宿題">宿題</option><option value="漢検">漢検</option><option value="英語">英語</option>
-              <option value="数学">数学</option><option value="国語">国語</option><option value="理科">理科</option><option value="社会">社会</option>
-            </select>
+            <select id="task-subject" class="subject-select w-full border border-slate-200 rounded-lg px-3 py-2 bg-white"></select>
           </div>
           <div>
             <label class="block font-medium text-slate-600 mb-1">連動ワーク</label>
@@ -258,10 +275,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block font-medium text-slate-600 mb-1">教科・カテゴリー</label>
-            <select id="bhw-subject" class="w-full border border-slate-200 rounded-lg px-3 py-2 bg-white">
-              <option value="宿題">宿題</option><option value="漢検">漢検</option><option value="英語">英語</option>
-              <option value="数学">数学</option><option value="国語">国語</option><option value="理科">理科</option><option value="社会">社会</option>
-            </select>
+            <select id="bhw-subject" class="subject-select w-full border border-slate-200 rounded-lg px-3 py-2 bg-white"></select>
           </div>
           <div>
             <label class="block font-medium text-slate-600 mb-1">連動ワーク</label>
@@ -283,7 +297,7 @@
           </label>
         </div>
         <div>
-          <label class="block font-medium text-slate-600 mb-1">内容（ワーク未選択時は必須 / 選択時は空欄OK）</label>
+          <label class="block font-medium text-slate-600 mb-1">内容</label>
           <input type="text" id="bhw-title" placeholder="例: 計算プリント / 漢字テスト勉強" class="w-full border border-slate-200 rounded-lg px-3 py-2 bg-slate-50" />
         </div>
         <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl px-4 py-2.5 flex items-center justify-between">
@@ -364,13 +378,10 @@
   <!-- 学習記録編集・マス進捗リセット・完了連動・カウントダウン管理モーダル -->
   <div id="edit-record-modal" class="fixed inset-0 z-40 bg-slate-900/40 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-xl space-y-4">
-      <h2 class="font-bold text-slate-800 text-lg">学習記録を編集</h2>
+      <h2 class="font-bold text-slate-800 text-lg">学習記録を編集（進捗と連動）</h2>
       <form id="edit-record-form" class="space-y-3 text-sm">
         <div class="grid grid-cols-2 gap-3">
-          <select id="edit-rec-subject" class="w-full border border-slate-200 rounded-lg px-3 py-2 bg-white">
-            <option value="宿題">宿題</option><option value="漢検">漢検</option><option value="英語">英語</option>
-            <option value="数学">数学</option><option value="国語">国語</option><option value="理科">理科</option><option value="社会">社会</option>
-          </select>
+          <select id="edit-rec-subject" class="subject-select w-full border border-slate-200 rounded-lg px-3 py-2 bg-white"></select>
           <select id="edit-rec-workbook" class="w-full border border-slate-200 rounded-lg px-3 py-2 bg-white"></select>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -398,6 +409,7 @@
       <div class="space-y-2">
         <button type="button" id="reset-count-only-btn" class="w-full text-left px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-sm font-medium text-slate-700">回数だけを 0 にリセット</button>
         <button type="button" id="reset-both-btn" class="w-full text-left px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50/60 hover:bg-rose-50 text-sm font-medium text-rose-700">回数も習熟度もリセット</button>
+        <button type="button" id="reset-with-records-btn" class="w-full text-left px-4 py-2.5 rounded-xl border border-rose-300 bg-rose-100/60 hover:bg-rose-100 text-sm font-medium text-rose-800">習熟度・回数＋このマスの記録も削除</button>
       </div>
       <div class="flex justify-end">
         <button type="button" id="close-reset-modal" class="px-4 py-1.5 text-sm rounded-lg border border-slate-200 text-slate-600">キャンセル</button>
@@ -539,11 +551,11 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="font-bold text-lg text-slate-800">テスト・課題管理</h2>
-            <p class="text-sm text-slate-500 mt-0.5">ミニマスをタップすると「ワークの進捗・回数」と双方向で連動します。右クリックでリセット。</p>
+            <p class="text-sm text-slate-500 mt-0.5">ミニマスをタップすると「ワーク進捗・回数・学習記録」と双方向で連動します。右クリックでリセット。</p>
           </div>
           <label class="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2 text-sm font-medium text-emerald-900 cursor-pointer">
             <input type="checkbox" id="proj-log-records-toggle" checked />
-            <span>ミニマス操作で学習記録も残す</span>
+            <span>ミニマス操作で学習記録にも反映</span>
           </label>
         </div>
 
@@ -606,27 +618,33 @@
 
     <!-- タブ4: 学習データ -->
     <section id="tab-data" class="hidden space-y-5">
-      <div class="flex gap-2">
-        <button type="button" data-subtab="progress" class="subtab-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 text-white">ワークの進捗</button>
-        <button type="button" data-subtab="record" class="subtab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white border border-slate-200 text-slate-600">学習記録</button>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex gap-2">
+          <button type="button" data-subtab="progress" class="subtab-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 text-white">ワークの進捗</button>
+          <button type="button" data-subtab="record" class="subtab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white border border-slate-200 text-slate-600">学習記録</button>
+        </div>
+        <button type="button" id="data-manage-subjects-btn" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-bold text-slate-700">教科・カテゴリー編集・順番</button>
       </div>
 
       <div id="subtab-progress" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="font-bold text-lg text-slate-800">ワークの進捗（習熟度マップ）</h2>
-            <p class="text-sm text-slate-500 mt-0.5">タップで習熟度を切替。右クリックまたはリセットモードで戻せます。</p>
+            <p class="text-sm text-slate-500 mt-0.5">タップで習熟度を切替（記録にも連動）。右クリックまたはリセットモードで戻せます。</p>
           </div>
-          <button type="button" id="toggle-reset-mode" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-700">回数リセットモード: OFF</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 cursor-pointer">
+              <input type="checkbox" id="prog-log-records-toggle" checked />
+              <span>タップで記録にも反映</span>
+            </label>
+            <button type="button" id="toggle-reset-mode" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-700">回数リセットモード: OFF</button>
+          </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
           <div class="flex items-center gap-2.5">
             <label for="prog-subject" class="text-sm font-bold text-slate-700">教科を選択:</label>
-            <select id="prog-subject" class="border-2 border-emerald-400 rounded-xl px-3.5 py-2 bg-white text-base font-bold text-slate-800 shadow-sm">
-              <option value="宿題">宿題</option><option value="漢検">漢検</option><option value="英語">英語</option>
-              <option value="数学">数学</option><option value="国語" selected>国語</option><option value="理科">理科</option><option value="社会">社会</option>
-            </select>
+            <select id="prog-subject" class="subject-select border-2 border-emerald-400 rounded-xl px-3.5 py-2 bg-white text-base font-bold text-slate-800 shadow-sm"></select>
           </div>
           <div class="flex flex-wrap items-center gap-2" id="workbook-tabs"></div>
         </div>
@@ -673,10 +691,7 @@
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <h2 class="font-bold text-lg text-slate-800 mb-4">学習を記録する</h2>
           <form id="record-form" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-            <select id="rec-subject" class="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white">
-              <option value="宿題">宿題</option><option value="漢検">漢検</option><option value="英語">英語</option>
-              <option value="数学">数学</option><option value="国語">国語</option><option value="理科">理科</option><option value="社会">社会</option>
-            </select>
+            <select id="rec-subject" class="subject-select border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white"></select>
             <select id="rec-workbook" class="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white"></select>
             <input type="text" id="rec-pages" placeholder="範囲（例: 12-14）" required class="border border-slate-200 rounded-lg px-3 py-2 text-sm" />
             <select id="rec-rating" class="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white">
@@ -710,6 +725,18 @@
     const todayDate = new Date();
     const todayYMD = formatDateYMD(todayDate);
 
+    const subjectColorMap = {
+      pink: 'bg-pink-100 text-pink-700', orange: 'bg-orange-100 text-orange-700',
+      sky: 'bg-sky-100 text-sky-700', emerald: 'bg-emerald-100 text-emerald-700',
+      rose: 'bg-rose-100 text-rose-700', amber: 'bg-amber-100 text-amber-700',
+      violet: 'bg-violet-100 text-violet-700', teal: 'bg-teal-100 text-teal-700'
+    };
+    const defaultSubjects = [
+      { name: '宿題', color: 'pink' }, { name: '漢検', color: 'orange' },
+      { name: '英語', color: 'sky' }, { name: '数学', color: 'emerald' },
+      { name: '国語', color: 'rose' }, { name: '理科', color: 'amber' },
+      { name: '社会', color: 'violet' }
+    ];
     const colorThemes = {
       sky: { style: 'bg-sky-50 text-sky-700 border-sky-200', dot: 'bg-sky-500' },
       purple: { style: 'bg-purple-50 text-purple-700 border-purple-200', dot: 'bg-purple-500' },
@@ -729,7 +756,7 @@
       unit: { unitPrefix: 'Unit ', unitSuffix: '' }, question: { unitPrefix: '問', unitSuffix: '' }
     };
     const defaultData = {
-      scheduleTypes: defaultScheduleTypes, calendarVisible: true, countdownVisible: true,
+      subjects: defaultSubjects, scheduleTypes: defaultScheduleTypes, calendarVisible: true, countdownVisible: true,
       countdowns: [
         { id: 1, title: '漢検3級', date: formatDateYMD(new Date(todayDate.getFullYear(), todayDate.getMonth() + 1, 20)), visible: true },
         { id: 2, title: '学年末テスト', date: formatDateYMD(new Date(todayDate.getFullYear() + 1, 1, 18)), visible: true }
@@ -760,6 +787,7 @@
 
     const sbClient = (window.supabase && !SUPABASE_URL.includes('YOUR_PROJECT_ID')) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
     let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || structuredCloneSafe(defaultData);
+    if (!Array.isArray(data.subjects) || !data.subjects.length) data.subjects = structuredCloneSafe(defaultSubjects);
     if (!Array.isArray(data.scheduleTypes)) data.scheduleTypes = structuredCloneSafe(defaultScheduleTypes);
     if (typeof data.calendarVisible !== 'boolean') data.calendarVisible = true;
     if (typeof data.countdownVisible !== 'boolean') data.countdownVisible = true;
@@ -797,6 +825,80 @@
       for (const [k, v] of Object.entries(presetConfig)) if (v.unitPrefix === (prefix ?? 'P.') && v.unitSuffix === (suffix ?? '')) return k;
       return 'custom';
     }
+
+    function getSubjectBadgeClass(name) {
+      const found = (data.subjects || []).find(s => s.name === name);
+      return subjectColorMap[found?.color] || 'bg-slate-100 text-slate-700';
+    }
+    function renderSubjectSelects() {
+      const names = (data.subjects || []).map(s => s.name);
+      document.querySelectorAll('.subject-select').forEach(sel => {
+        const prev = sel.value;
+        sel.innerHTML = names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+        if (prev && names.includes(prev)) sel.value = prev;
+        else if (sel.id === 'prog-subject' && names.includes('国語')) sel.value = '国語';
+      });
+    }
+    function openSubjectModal() { renderSubjectManageList(); openModal('subject-modal'); }
+    function renderSubjectManageList() {
+      const list = data.subjects || [];
+      document.getElementById('subject-manage-list').innerHTML = list.map((s, idx) => `
+        <div class="flex items-center justify-between gap-2 border border-slate-200 rounded-xl px-3 py-2 bg-white text-sm">
+          <div class="flex items-center gap-2 flex-1 min-w-0">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${subjectColorMap[s.color] || 'bg-slate-100 text-slate-700'} shrink-0">${idx + 1}</span>
+            <input type="text" value="${escapeHtml(s.name)}" onchange="renameSubject(${idx}, this.value)" class="flex-1 min-w-0 border border-slate-200 rounded-lg px-2.5 py-1 font-medium text-slate-800" />
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="moveSubject(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded border border-slate-200 hover:bg-slate-50 disabled:opacity-30">▲</button>
+            <button type="button" onclick="moveSubject(${idx}, 1)" ${idx === list.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded border border-slate-200 hover:bg-slate-50 disabled:opacity-30">▼</button>
+            <button type="button" onclick="deleteSubject(${idx})" class="px-2 py-1 text-rose-500 hover:text-rose-700">削除</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    window.renameSubject = (idx, rawName) => {
+      const name = String(rawName || '').trim();
+      const s = data.subjects[idx];
+      if (!s || !name || s.name === name) return;
+      if (data.subjects.some((x, i) => i !== idx && x.name === name)) { showToast('同じ教科名がすでにあります'); renderSubjectManageList(); return; }
+      const oldName = s.name;
+      s.name = name;
+      if (data.workbooks[oldName]) {
+        data.workbooks[name] = data.workbooks[oldName];
+        delete data.workbooks[oldName];
+      }
+      (data.records || []).forEach(r => { if (r.subject === oldName) r.subject = name; });
+      (data.tasks || []).forEach(t => { if (t.subject === oldName) t.subject = name; });
+      (data.projects || []).forEach(p => { (p.items || []).forEach(it => { if (it.subject === oldName) it.subject = name; }); });
+      save(); renderAll(); renderSubjectManageList(); showToast(`「${oldName}」→「${name}」に変更しました`);
+    };
+    window.moveSubject = (idx, delta) => {
+      const target = idx + delta;
+      if (target < 0 || target >= data.subjects.length) return;
+      const [item] = data.subjects.splice(idx, 1);
+      data.subjects.splice(target, 0, item);
+      save(); renderAll(); renderSubjectManageList();
+    };
+    window.deleteSubject = (idx) => {
+      if (data.subjects.length <= 1) { showToast('最後の1つは削除できません'); return; }
+      const removed = data.subjects[idx];
+      data.subjects.splice(idx, 1);
+      save(); renderAll(); renderSubjectManageList(); showToast(`「${removed.name}」を削除しました`);
+    };
+    document.getElementById('add-subject-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('new-subject-name').value.trim();
+      const color = document.getElementById('new-subject-color').value;
+      if (!name) return;
+      if (data.subjects.some(s => s.name === name)) { showToast('すでに登録されています'); return; }
+      data.subjects.push({ name, color });
+      if (!data.workbooks[name]) data.workbooks[name] = [{ name: `${name}のワーク`, totalPages: 40, unitPrefix: 'P.', unitSuffix: '', progress: {}, counts: {} }];
+      document.getElementById('new-subject-name').value = '';
+      save(); renderAll(); renderSubjectManageList(); showToast(`「${name}」を追加しました`);
+    });
+    document.getElementById('open-subject-modal').addEventListener('click', openSubjectModal);
+    document.getElementById('data-manage-subjects-btn').addEventListener('click', openSubjectModal);
+    document.getElementById('close-subject-modal').addEventListener('click', () => closeModal('subject-modal'));
 
     function toggleMenu(id) { ['register-menu', 'settings-menu'].forEach(m => { const el = document.getElementById(m); if (m === id) el.classList.toggle('hidden'); else el.classList.add('hidden'); }); }
     document.getElementById('register-menu-btn').addEventListener('click', (e) => { e.stopPropagation(); toggleMenu('register-menu'); });
@@ -947,7 +1049,6 @@
     document.getElementById('bulk-schedule-form').addEventListener('submit', e => { e.preventDefault(); const s = new Date(document.getElementById('bulk-start-date').value + 'T00:00:00'), eD = new Date(document.getElementById('bulk-end-date').value + 'T00:00:00'), days = Array.from(document.querySelectorAll('.bulk-day:checked')).map(cb => Number(cb.value)); if (!days.length || s > eD) return; const typeKey = document.getElementById('bulk-type').value, title = document.getElementById('bulk-title').value.trim() || getScheduleTypeMeta(typeKey).label; let added = 0, cur = new Date(s); const baseId = Date.now(); while (cur <= eD && added < 120) { if (days.includes(cur.getDay())) { data.schedules.push({ id: baseId + added, date: formatDateYMD(cur), start: document.getElementById('bulk-start-time').value, end: document.getElementById('bulk-end-time').value, type: typeKey, title }); added++; } cur.setDate(cur.getDate() + 1); } save(); renderSchedules(); renderCalendar(); showToast(`${added}件の予定を追加しました`); });
 
     // タスク＆統計
-    const subjectColor = { '宿題': 'bg-pink-100 text-pink-700', '漢検': 'bg-orange-100 text-orange-700', '英語': 'bg-sky-100 text-sky-700', '数学': 'bg-emerald-100 text-emerald-700', '国語': 'bg-rose-100 text-rose-700', '理科': 'bg-amber-100 text-amber-700', '社会': 'bg-violet-100 text-violet-700' };
     function syncTaskWorkbooks() { const sub = document.getElementById('task-subject').value, sel = document.getElementById('task-workbook'); sel.innerHTML = `<option value="">フリー入力</option>` + (data.workbooks[sub] || []).map(w => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`).join(''); document.getElementById('task-title').required = !sel.value; }
     document.getElementById('task-subject').addEventListener('change', syncTaskWorkbooks);
     document.getElementById('task-workbook').addEventListener('change', () => { document.getElementById('task-title').required = !document.getElementById('task-workbook').value; });
@@ -961,7 +1062,7 @@
       document.getElementById('record-count-badge').textContent = `${(data.records || []).length}回`;
     }
     function renderTasks() {
-      ['todo', 'doing', 'done'].forEach(st => { const list = (data.tasks || []).filter(t => t.status === st && (t.dueDate || todayYMD) === todayYMD); document.getElementById('count-' + st).textContent = list.length; document.getElementById('col-' + st).innerHTML = list.map(t => `<div draggable="true" data-id="${t.id}" class="task-card bg-white rounded-xl p-3.5 border border-slate-200 shadow-sm cursor-grab"><div class="flex items-center justify-between mb-1.5"><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${subjectColor[t.subject] || 'bg-slate-100'}">${escapeHtml(t.subject)}</span><button onclick="deleteTask(${t.id})" class="text-slate-300 hover:text-rose-500 text-xs">削除</button></div><p class="text-sm font-medium text-slate-800 mb-2.5">${escapeHtml(t.title)}</p><div class="flex gap-1.5">${st !== 'todo' ? `<button onclick="moveTask(${t.id},'todo')" class="text-xs px-2.5 py-1 rounded bg-slate-100">未着手</button>` : ''}${st !== 'doing' ? `<button onclick="moveTask(${t.id},'doing')" class="text-xs px-2.5 py-1 rounded bg-amber-100 text-amber-800">進行中</button>` : ''}${st !== 'done' ? `<button onclick="moveTask(${t.id},'done')" class="text-xs px-2.5 py-1 rounded bg-emerald-100 text-emerald-800">完了</button>` : ''}</div></div>`).join(''); });
+      ['todo', 'doing', 'done'].forEach(st => { const list = (data.tasks || []).filter(t => t.status === st && (t.dueDate || todayYMD) === todayYMD); document.getElementById('count-' + st).textContent = list.length; document.getElementById('col-' + st).innerHTML = list.map(t => `<div draggable="true" data-id="${t.id}" class="task-card bg-white rounded-xl p-3.5 border border-slate-200 shadow-sm cursor-grab"><div class="flex items-center justify-between mb-1.5"><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${getSubjectBadgeClass(t.subject)}">${escapeHtml(t.subject)}</span><button onclick="deleteTask(${t.id})" class="text-slate-300 hover:text-rose-500 text-xs">削除</button></div><p class="text-sm font-medium text-slate-800 mb-2.5">${escapeHtml(t.title)}</p><div class="flex gap-1.5">${st !== 'todo' ? `<button onclick="moveTask(${t.id},'todo')" class="text-xs px-2.5 py-1 rounded bg-slate-100">未着手</button>` : ''}${st !== 'doing' ? `<button onclick="moveTask(${t.id},'doing')" class="text-xs px-2.5 py-1 rounded bg-amber-100 text-amber-800">進行中</button>` : ''}${st !== 'done' ? `<button onclick="moveTask(${t.id},'done')" class="text-xs px-2.5 py-1 rounded bg-emerald-100 text-emerald-800">完了</button>` : ''}</div></div>`).join(''); });
       document.querySelectorAll('.task-card').forEach(c => c.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', c.dataset.id)));
       updateStats(); renderSchedules();
     }
@@ -974,7 +1075,23 @@
 
     // 双方向連動コア
     const cycle = ['', 'hard', 'good', 'great'], cellStyle = { '': 'bg-slate-100 text-slate-600 border-slate-200', 'hard': 'bg-amber-300 text-amber-900 border-amber-400', 'good': 'bg-sky-400 text-white border-sky-500', 'great': 'bg-emerald-500 text-white border-emerald-600' };
-    function cycleWorkbookPageProgress(subject, workbookName, page, { logRecord = false } = {}) {
+    function syncWorkbookProgressFromRecords(subject, workbookName, targetPages) {
+      const wb = (data.workbooks[subject] || []).find(w => w.name === workbookName);
+      if (!wb) return;
+      wb.progress = wb.progress || {};
+      const pageSet = new Set(targetPages.map(String));
+      pageSet.forEach(p => { delete wb.progress[p]; });
+      // records は unshift で先頭が最新
+      for (let i = data.records.length - 1; i >= 0; i--) {
+        const r = data.records[i];
+        if (r.subject !== subject || r.workbook !== workbookName) continue;
+        parsePages(r.pages).forEach(p => {
+          const key = String(p);
+          if (pageSet.has(key)) wb.progress[key] = r.rating;
+        });
+      }
+    }
+    function cycleWorkbookPageProgress(subject, workbookName, page, { logRecord = true, sourceLabel = '進捗マスから連動' } = {}) {
       const wb = (data.workbooks[subject] || []).find(w => w.name === workbookName); if (!wb) return;
       wb.progress = wb.progress || {}; wb.counts = wb.counts || {};
       const key = String(page), prev = wb.progress[key] || '', next = cycle[(cycle.indexOf(prev) + 1) % cycle.length];
@@ -982,7 +1099,7 @@
         wb.progress[key] = next;
         if (prev === '') wb.counts[key] = (Number(wb.counts[key]) || 0) + 1;
         if (logRecord) {
-          data.records.unshift({ id: Date.now() + Math.random(), date: new Date().toLocaleDateString('ja-JP'), subject, workbook: workbookName, pages: key, rating: next, minutes: 10, memo: 'テスト・課題から連動' });
+          data.records.unshift({ id: Date.now() + Math.random(), date: new Date().toLocaleDateString('ja-JP'), subject, workbook: workbookName, pages: key, rating: next, minutes: 10, memo: sourceLabel });
         }
       } else {
         delete wb.progress[key];
@@ -1016,13 +1133,26 @@
     }
     const ratingLabel = { great: '◎ バッチリ', good: '◯ だいたいOK', hard: '△ 要復習' }, ratingBadge = { great: 'bg-emerald-100 text-emerald-700', good: 'bg-sky-100 text-sky-700', hard: 'bg-amber-100 text-amber-700' };
     function renderRecords() {
-      document.getElementById('record-list').innerHTML = data.records.length ? data.records.map(r => { const wb = (data.workbooks[r.subject] || []).find(w => w.name === r.workbook); return `<div class="py-3 flex flex-wrap items-center justify-between gap-2"><div><span class="text-sm text-slate-400 mr-2">${escapeHtml(r.date)}</span><span class="text-base font-bold">${escapeHtml(r.workbook)} ${escapeHtml(formatUnitLabel(wb, r.pages))}</span><p class="text-sm text-slate-500">${escapeHtml(r.memo || '')}</p></div><div class="flex items-center gap-2"><span class="text-sm text-slate-500">${r.minutes}分</span><span class="text-sm font-bold px-3 py-1 rounded-lg ${ratingBadge[r.rating]}">${ratingLabel[r.rating]}</span><button onclick="openEditRecord(${r.id})" class="text-sm text-sky-600">編集</button><button onclick="deleteRecord(${r.id})" class="text-sm text-rose-500">削除</button></div></div>`; }).join('') : '<p class="text-sm text-slate-400 py-4 text-center">記録なし</p>';
+      document.getElementById('record-list').innerHTML = data.records.length ? data.records.map(r => { const wb = (data.workbooks[r.subject] || []).find(w => w.name === r.workbook); return `<div class="py-3 flex flex-wrap items-center justify-between gap-2"><div><span class="text-sm text-slate-400 mr-2">${escapeHtml(r.date)}</span><span class="text-xs font-bold px-2 py-0.5 rounded-full mr-1.5 ${getSubjectBadgeClass(r.subject)}">${escapeHtml(r.subject)}</span><span class="text-base font-bold">${escapeHtml(r.workbook)} ${escapeHtml(formatUnitLabel(wb, r.pages))}</span><p class="text-sm text-slate-500">${escapeHtml(r.memo || '')}</p></div><div class="flex items-center gap-2"><span class="text-sm text-slate-500">${r.minutes}分</span><span class="text-sm font-bold px-3 py-1 rounded-lg ${ratingBadge[r.rating]}">${ratingLabel[r.rating]}</span><button onclick="openEditRecord(${r.id})" class="text-sm text-sky-600">編集</button><button onclick="deleteRecord(${r.id})" class="text-sm text-rose-500">削除</button></div></div>`; }).join('') : '<p class="text-sm text-slate-400 py-4 text-center">記録なし</p>';
       updateStats();
     }
     window.openEditRecord = (id) => { const r = data.records.find(x => x.id === id); if (!r) return; editingRecordId = id; document.getElementById('edit-rec-subject').value = r.subject; document.getElementById('edit-rec-workbook').innerHTML = (data.workbooks[r.subject] || []).map(w => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`).join(''); document.getElementById('edit-rec-workbook').value = r.workbook; document.getElementById('edit-rec-pages').value = r.pages; document.getElementById('edit-rec-minutes').value = r.minutes; document.getElementById('edit-rec-rating').value = r.rating; document.getElementById('edit-rec-memo').value = r.memo || ''; openModal('edit-record-modal'); };
     document.getElementById('close-edit-record-modal').addEventListener('click', () => closeModal('edit-record-modal'));
-    document.getElementById('edit-record-form').addEventListener('submit', e => { e.preventDefault(); const idx = data.records.findIndex(x => x.id === editingRecordId); if (idx === -1) return; data.records[idx] = { ...data.records[idx], subject: document.getElementById('edit-rec-subject').value, workbook: document.getElementById('edit-rec-workbook').value, pages: document.getElementById('edit-rec-pages').value.trim(), minutes: Number(document.getElementById('edit-rec-minutes').value) || 0, rating: document.getElementById('edit-rec-rating').value, memo: document.getElementById('edit-rec-memo').value.trim() }; save(); renderRecords(); renderProjects(); closeModal('edit-record-modal'); });
-    window.deleteRecord = (id) => { data.records = data.records.filter(x => x.id !== id); save(); renderRecords(); renderProjects(); };
+    document.getElementById('edit-record-form').addEventListener('submit', e => {
+      e.preventDefault(); const idx = data.records.findIndex(x => x.id === editingRecordId); if (idx === -1) return;
+      const oldRec = data.records[idx];
+      const nextSub = document.getElementById('edit-rec-subject').value, nextWb = document.getElementById('edit-rec-workbook').value, nextPages = document.getElementById('edit-rec-pages').value.trim(), nextRating = document.getElementById('edit-rec-rating').value;
+      data.records[idx] = { ...oldRec, subject: nextSub, workbook: nextWb, pages: nextPages, minutes: Number(document.getElementById('edit-rec-minutes').value) || 0, rating: nextRating, memo: document.getElementById('edit-rec-memo').value.trim() };
+      syncWorkbookProgressFromRecords(oldRec.subject, oldRec.workbook, parsePages(oldRec.pages));
+      syncWorkbookProgressFromRecords(nextSub, nextWb, parsePages(nextPages));
+      save(); renderRecords(); renderProgress(); renderProjects(); closeModal('edit-record-modal'); showToast('記録と進捗を更新しました');
+    });
+    window.deleteRecord = (id) => {
+      const target = data.records.find(x => x.id === id);
+      data.records = data.records.filter(x => x.id !== id);
+      if (target) syncWorkbookProgressFromRecords(target.subject, target.workbook, parsePages(target.pages));
+      save(); renderRecords(); renderProgress(); renderProjects();
+    };
     document.getElementById('record-form').addEventListener('submit', e => { e.preventDefault(); addRecordAndApplyProgress({ subject: document.getElementById('rec-subject').value, workbook: document.getElementById('rec-workbook').value, pages: document.getElementById('rec-pages').value.trim(), rating: document.getElementById('rec-rating').value, minutes: Number(document.getElementById('rec-minutes').value) || 0, memo: document.getElementById('rec-memo').value.trim() }); document.getElementById('rec-pages').value = ''; document.getElementById('rec-memo').value = ''; showToast('記録を保存しました'); });
 
     document.getElementById('toggle-reset-mode').addEventListener('click', e => { resetMode = !resetMode; e.currentTarget.textContent = `回数リセットモード: ${resetMode ? 'ON' : 'OFF'}`; });
@@ -1037,6 +1167,19 @@
     document.getElementById('close-reset-modal').addEventListener('click', () => closeModal('reset-page-modal'));
     document.getElementById('reset-count-only-btn').addEventListener('click', () => { if (!pendingResetTarget) return; const wb = (data.workbooks[pendingResetTarget.subject] || []).find(w => w.name === pendingResetTarget.workbookName); if (!wb) return; wb.counts = wb.counts || {}; wb.counts[String(pendingResetTarget.page)] = 0; save(); renderProgress(); renderProjects(); closeModal('reset-page-modal'); });
     document.getElementById('reset-both-btn').addEventListener('click', () => { if (!pendingResetTarget) return; const wb = (data.workbooks[pendingResetTarget.subject] || []).find(w => w.name === pendingResetTarget.workbookName); if (!wb) return; wb.counts = wb.counts || {}; wb.progress = wb.progress || {}; wb.counts[String(pendingResetTarget.page)] = 0; delete wb.progress[String(pendingResetTarget.page)]; save(); renderProgress(); renderProjects(); closeModal('reset-page-modal'); });
+    document.getElementById('reset-with-records-btn').addEventListener('click', () => {
+      if (!pendingResetTarget) return;
+      const { subject, workbookName, page } = pendingResetTarget;
+      const wb = (data.workbooks[subject] || []).find(w => w.name === workbookName); if (!wb) return;
+      wb.counts = wb.counts || {}; wb.progress = wb.progress || {};
+      wb.counts[String(page)] = 0; delete wb.progress[String(page)];
+      data.records = (data.records || []).filter(r => {
+        if (r.subject !== subject || r.workbook !== workbookName) return true;
+        const pages = parsePages(r.pages);
+        return !(pages.length === 1 && pages[0] === Number(page));
+      });
+      save(); renderRecords(); renderProgress(); renderProjects(); closeModal('reset-page-modal'); showToast('習熟度・回数・記録を削除しました');
+    });
 
     function updateWorkbookPreview() { const prefix = document.getElementById('edit-wb-prefix').value, suffix = document.getElementById('edit-wb-suffix').value; document.getElementById('edit-wb-preview').textContent = [1, 2, 3].map(n => formatUnitLabel({ unitPrefix: prefix, unitSuffix: suffix }, n)).join(', '); }
     document.getElementById('prog-rename-wb').addEventListener('click', () => { const sub = document.getElementById('prog-subject').value, wb = (data.workbooks[sub] || [])[currentWorkbookIdx]; if (!wb) return; const prefix = wb.unitPrefix ?? 'P.', suffix = wb.unitSuffix ?? ''; document.getElementById('edit-wb-name').value = wb.name; document.getElementById('edit-wb-prefix').value = prefix; document.getElementById('edit-wb-suffix').value = suffix; document.getElementById('edit-wb-preset').value = detectPresetKey(prefix, suffix); updateWorkbookPreview(); openModal('edit-workbook-modal'); });
@@ -1055,7 +1198,7 @@
       const pct = Math.round((done / wb.totalPages) * 100); document.getElementById('prog-summary').textContent = `取り組み済み: ${done} / ${wb.totalPages}`; document.getElementById('prog-percent').textContent = `${pct}%`; document.getElementById('prog-bar').style.width = `${pct}%`;
     }
     window.selectWorkbook = (i) => { currentWorkbookIdx = i; renderProgress(); };
-    window.handlePageClick = (p) => { const sub = document.getElementById('prog-subject').value, wb = (data.workbooks[sub] || [])[currentWorkbookIdx]; if (!wb) return; if (resetMode) return openResetModalForWorkbook(sub, wb.name, p); cycleWorkbookPageProgress(sub, wb.name, p, { logRecord: false }); };
+    window.handlePageClick = (p) => { const sub = document.getElementById('prog-subject').value, wb = (data.workbooks[sub] || [])[currentWorkbookIdx]; if (!wb) return; if (resetMode) return openResetModalForWorkbook(sub, wb.name, p); const logRecord = Boolean(document.getElementById('prog-log-records-toggle')?.checked); cycleWorkbookPageProgress(sub, wb.name, p, { logRecord, sourceLabel: 'ワーク進捗から連動' }); };
     document.getElementById('prog-subject').addEventListener('change', () => { currentWorkbookIdx = 0; renderProgress(); });
     document.getElementById('add-workbook-form').addEventListener('submit', e => { e.preventDefault(); const sub = document.getElementById('prog-subject').value, cfg = presetConfig[document.getElementById('new-wb-preset').value] || presetConfig.page; data.workbooks[sub].push({ name: document.getElementById('new-wb-name').value.trim(), totalPages: Math.max(1, Math.min(300, Number(document.getElementById('new-wb-pages').value) || 30)), unitPrefix: cfg.unitPrefix, unitSuffix: cfg.unitSuffix, progress: {}, counts: {} }); currentWorkbookIdx = data.workbooks[sub].length - 1; document.getElementById('new-wb-name').value = ''; save(); renderProgress(); syncTaskWorkbooks(); syncBulkHomeworkWorkbooks(); syncRecordWorkbooks(); });
     document.getElementById('prog-save-pages').addEventListener('click', () => { const wb = (data.workbooks[document.getElementById('prog-subject').value] || [])[currentWorkbookIdx]; if (!wb) return; wb.totalPages = Math.max(1, Math.min(300, Number(document.getElementById('prog-total-pages').value) || 50)); save(); renderProgress(); });
@@ -1075,7 +1218,7 @@
     window.toggleProjectMiniPage = (subject, workbookName, page) => {
       if (resetMode) return openResetModalForWorkbook(subject, workbookName, page);
       const logRecord = Boolean(document.getElementById('proj-log-records-toggle')?.checked);
-      cycleWorkbookPageProgress(subject, workbookName, page, { logRecord });
+      cycleWorkbookPageProgress(subject, workbookName, page, { logRecord, sourceLabel: 'テスト・課題から連動' });
     };
     function getProjectItemStats(it) {
       if (!it.workbook || !it.pages) return { done: it.done ? 1 : 0, total: 1, pages: [] };
@@ -1094,7 +1237,7 @@
       document.getElementById('project-tabs').innerHTML = data.projects.map((p, i) => `<button onclick="selectProject(${i})" class="px-3.5 py-1.5 rounded-xl text-sm font-bold border ${i === currentProjectIdx ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200'}">${escapeHtml(p.title)}</button>`).join('');
       const p = data.projects[currentProjectIdx]; renderTodayProjectBar(); if (!p) { document.getElementById('project-detail').innerHTML = ''; return; }
       let totalUnits = 0, doneUnits = 0; (p.items || []).forEach(it => { const st = getProjectItemStats(it); totalUnits += st.total; doneUnits += st.done; });
-      const pct = totalUnits ? Math.round((doneUnits / totalUnits) * 100) : 0, diff = calcDaysLeft(p.due), subjectOptions = ['宿題', '漢検', '英語', '数学', '国語', '理科', '社会'].map(s => `<option value="${s}">${s}</option>`).join('');
+      const pct = totalUnits ? Math.round((doneUnits / totalUnits) * 100) : 0, diff = calcDaysLeft(p.due), subjectOptions = (data.subjects || []).map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('');
       document.getElementById('project-detail').innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50/60 border border-indigo-100 rounded-xl px-4 py-3 text-sm">
           <div><span class="font-bold text-slate-800 text-base">${escapeHtml(p.title)}</span><span class="ml-2 text-indigo-700 font-bold">期限: ${p.due}（${diff > 0 ? `あと${diff}日` : diff === 0 ? '今日が期限' : `${Math.abs(diff)}日超過`}）</span></div>
@@ -1117,14 +1260,14 @@
             const miniGrid = st.pages.length ? `<div class="mt-2.5 grid grid-cols-5 sm:grid-cols-10 gap-1.5">${st.pages.map(pg => { const status = st.wb?.progress?.[String(pg)] || '', cnt = Number(st.wb?.counts?.[String(pg)]) || 0; return `<button type="button" onclick="toggleProjectMiniPage('${escapeAttr(it.subject)}','${escapeAttr(it.workbook)}',${pg})" oncontextmenu="event.preventDefault();openResetModalForWorkbook('${escapeAttr(it.subject)}','${escapeAttr(it.workbook)}',${pg})" class="relative h-10 rounded-lg border text-sm font-bold px-1 truncate transition hover:scale-105 ${cellStyle[status] || cellStyle['']}">${escapeHtml(formatUnitLabel(st.wb, pg))}${cnt > 0 ? `<span class="absolute -top-1 -right-1 bg-slate-800 text-white text-xs px-1 rounded-full leading-tight">×${cnt}</span>` : ''}</button>`; }).join('')}</div>` : '';
             const allDone = st.pages.length ? st.done === st.total : it.done;
             const rangeLabel = it.workbook && it.pages ? `${it.workbook} ${formatUnitLabel(st.wb, it.pages)}（${st.done}/${st.total}）` : '';
-            return `<div class="border border-slate-200 rounded-xl p-3.5 bg-white"><div class="flex items-center justify-between gap-2 text-sm"><label class="flex items-center gap-2 cursor-pointer flex-wrap"><input type="checkbox" ${allDone ? 'checked' : ''} ${st.pages.length ? 'disabled' : ''} onchange="toggleProjectItem(${it.id})" /><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${subjectColor[it.subject] || 'bg-slate-100'}">${escapeHtml(it.subject || '宿題')}</span><span class="${allDone ? 'line-through text-slate-400' : 'text-slate-800 font-bold'}">${escapeHtml(it.title)}</span>${rangeLabel ? `<span class="text-xs text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded font-medium">${escapeHtml(rangeLabel)}</span>` : ''}</label><button type="button" onclick="deleteProjectItem(${it.id})" class="text-xs text-slate-300 hover:text-rose-500">削除</button></div>${miniGrid}</div>`;
+            return `<div class="border border-slate-200 rounded-xl p-3.5 bg-white"><div class="flex items-center justify-between gap-2 text-sm"><label class="flex items-center gap-2 cursor-pointer flex-wrap"><input type="checkbox" ${allDone ? 'checked' : ''} ${st.pages.length ? 'disabled' : ''} onchange="toggleProjectItem(${it.id})" /><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${getSubjectBadgeClass(it.subject)}">${escapeHtml(it.subject || '宿題')}</span><span class="${allDone ? 'line-through text-slate-400' : 'text-slate-800 font-bold'}">${escapeHtml(it.title)}</span>${rangeLabel ? `<span class="text-xs text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded font-medium">${escapeHtml(rangeLabel)}</span>` : ''}</label><button type="button" onclick="deleteProjectItem(${it.id})" class="text-xs text-slate-300 hover:text-rose-500">削除</button></div>${miniGrid}</div>`;
           }).join('') : '<p class="text-sm text-slate-400 p-4 text-center border border-dashed border-slate-200 rounded-xl">まだ課題項目がありません</p>'}
         </div>`;
       syncProjectWorkbooks();
     }
 
     function renderAll() {
-      renderVisibilityControls(); renderCountdowns(); renderScheduleTypeSelects(); renderSchedules(); renderCalendar();
+      renderSubjectSelects(); renderVisibilityControls(); renderCountdowns(); renderScheduleTypeSelects(); renderSchedules(); renderCalendar();
       syncTaskWorkbooks(); renderTasks(); syncRecordWorkbooks(); renderRecords(); renderProgress(); renderProjects();
     }
     renderAll();
