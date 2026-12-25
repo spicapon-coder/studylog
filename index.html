@@ -101,6 +101,52 @@
     </div>
   </div>
 
+  <!-- ワーク名・マス表記編集モーダル -->
+  <div id="edit-workbook-modal" class="fixed inset-0 z-40 bg-slate-900/40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-xl space-y-4">
+      <div>
+        <h2 class="font-bold text-slate-800 text-base">ワークの名前・マス表記を変更</h2>
+        <p class="text-xs text-slate-500 mt-0.5">記録・タスク・テスト課題の連動先もまとめて更新されます。</p>
+      </div>
+      <form id="edit-workbook-form" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">ワーク名</label>
+          <input type="text" id="edit-wb-name" required class="w-full border border-slate-200 rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">マス表記プリセット</label>
+          <select id="edit-wb-preset" class="w-full border border-slate-200 rounded-lg px-3 py-2 bg-white">
+            <option value="page">P.1（ページ）</option>
+            <option value="number">1（数字のみ）</option>
+            <option value="round">第1回（回数）</option>
+            <option value="no">No.1（番号）</option>
+            <option value="unit">Unit 1（ユニット）</option>
+            <option value="question">問1（問題）</option>
+            <option value="custom">カスタム（接頭辞・接尾辞を指定）</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">接頭辞（前につく文字）</label>
+            <input type="text" id="edit-wb-prefix" placeholder="例: P. / 第 / Unit " class="w-full border border-slate-200 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">接尾辞（後ろにつく文字）</label>
+            <input type="text" id="edit-wb-suffix" placeholder="例: 回 / ページ" class="w-full border border-slate-200 rounded-lg px-3 py-2" />
+          </div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs flex items-center justify-between">
+          <span class="text-slate-500">表示プレビュー</span>
+          <span id="edit-wb-preview" class="font-bold text-slate-800">P.1, P.2, P.3</span>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancel-edit-workbook" class="px-3.5 py-2 text-xs rounded-lg border border-slate-200 text-slate-600">キャンセル</button>
+          <button type="submit" class="px-4 py-2 text-xs rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-medium">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- プロジェクト編集モーダル -->
   <div id="edit-project-modal" class="fixed inset-0 z-40 bg-slate-900/40 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-xl space-y-4">
@@ -156,7 +202,7 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">ページ（例: 12-14）</label>
+            <label class="block text-xs font-medium text-slate-600 mb-1">範囲（例: 12-14）</label>
             <input type="text" id="task-pages" placeholder="例: 12-14" class="w-full border border-slate-200 rounded-lg px-2.5 py-2" />
           </div>
           <div>
@@ -231,18 +277,18 @@
             <select id="bhw-workbook" class="w-full border border-slate-200 rounded-lg px-2.5 py-2 bg-white"></select>
           </div>
           <div>
-            <label class="block font-medium text-slate-600 mb-1">開始ページ（任意）</label>
+            <label class="block font-medium text-slate-600 mb-1">開始番号（任意）</label>
             <input type="number" id="bhw-start-page" min="1" placeholder="例: 10" class="w-full border border-slate-200 rounded-lg px-2.5 py-2 bg-white" />
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
           <div>
-            <label class="block font-medium text-slate-600 mb-1">1回あたりのページ数</label>
+            <label class="block font-medium text-slate-600 mb-1">1回あたりの量</label>
             <input type="number" id="bhw-pages-per-day" min="1" max="50" value="2" class="w-full border border-slate-200 rounded-lg px-2.5 py-2 bg-white" />
           </div>
           <label class="inline-flex items-center gap-2 pt-5 cursor-pointer">
             <input type="checkbox" id="bhw-auto-step" checked />
-            <span>日ごとにページ番号を自動で進める</span>
+            <span>日ごとに番号を自動で進める</span>
           </label>
         </div>
         <div>
@@ -324,7 +370,7 @@
     </div>
   </div>
 
-  <!-- 学習記録編集・ページリセット・完了連動・カウントダウン管理モーダル -->
+  <!-- 学習記録編集・マス進捗リセット・完了連動・カウントダウン管理モーダル -->
   <div id="edit-record-modal" class="fixed inset-0 z-40 bg-slate-900/40 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-xl space-y-4">
       <h2 class="font-bold text-slate-800 text-base">学習記録を編集</h2>
@@ -355,7 +401,7 @@
   <div id="reset-page-modal" class="fixed inset-0 z-40 bg-slate-900/40 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-5 shadow-xl space-y-4">
       <div>
-        <h2 class="font-bold text-slate-800 text-base" id="reset-modal-title">P.1 の進捗リセット</h2>
+        <h2 class="font-bold text-slate-800 text-base" id="reset-modal-title">1 の進捗リセット</h2>
         <p class="text-xs text-slate-500 mt-1" id="reset-modal-desc">現在の回数: 0回</p>
       </div>
       <div class="space-y-2">
@@ -383,8 +429,8 @@
         </div>
         <div id="comp-per-page-box" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 hidden">
           <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-slate-700">ページごとの出来具合</span>
-            <button type="button" id="apply-bulk-rating-btn" class="text-emerald-700 hover:underline font-medium">一括値を全ページに反映</button>
+            <span class="font-bold text-slate-700">各マスの出来具合</span>
+            <button type="button" id="apply-bulk-rating-btn" class="text-emerald-700 hover:underline font-medium">一括値を全マスに反映</button>
           </div>
           <div id="comp-per-page-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
         </div>
@@ -494,12 +540,12 @@
       </button>
     </section>
 
-    <!-- タブ2: テスト・課題（メイン昇格・ワーク連動ミニマス＆プロジェクト修正対応） -->
+    <!-- タブ2: テスト・課題 -->
     <section id="tab-events" class="hidden space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
         <div>
           <h2 class="font-bold text-slate-800">テスト・課題管理</h2>
-          <p class="text-xs text-slate-500 mt-0.5">ワークとページ範囲（例: 1-5）を登録すると、下に範囲だけの進捗マスが表示されます。タップで「ワークの進捗」と連動します。</p>
+          <p class="text-xs text-slate-500 mt-0.5">ワークと範囲（例: 1-5）を登録すると、下に範囲だけの進捗マスが表示されます。タップで「ワークの進捗」と連動します。</p>
         </div>
 
         <form id="create-project-form" class="flex flex-wrap items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
@@ -585,16 +631,25 @@
           <span class="font-bold text-slate-600">＋ 新しいワークを追加：</span>
           <input type="text" id="new-wb-name" placeholder="例: 記述プリント" required class="border border-slate-200 rounded-lg px-2.5 py-1 bg-white w-40" />
           <input type="number" id="new-wb-pages" min="1" max="300" value="30" required class="border border-slate-200 rounded-lg px-2 py-1 bg-white w-20 text-center" />
-          <span class="text-slate-500">ページ</span>
+          <span class="text-slate-500">マス</span>
+          <select id="new-wb-preset" class="border border-slate-200 rounded-lg px-2 py-1 bg-white text-slate-700">
+            <option value="page">P.1</option>
+            <option value="number">1（数字のみ）</option>
+            <option value="round">第1回</option>
+            <option value="no">No.1</option>
+            <option value="unit">Unit 1</option>
+            <option value="question">問1</option>
+          </select>
           <button type="submit" class="bg-sky-500 hover:bg-sky-600 text-white font-medium px-3 py-1 rounded-lg">追加</button>
         </form>
         <div class="flex flex-wrap items-center justify-between gap-3 bg-emerald-50/50 border border-emerald-100 rounded-xl px-4 py-2.5 text-xs">
-          <div class="flex flex-wrap items-center gap-3">
-            <span class="font-bold text-slate-800 text-sm" id="prog-current-wb-title">漢字のワーク</span>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="font-bold text-slate-800 text-sm" id="prog-current-wb-title">国語：漢字のワーク</span>
+            <button type="button" id="prog-rename-wb" class="px-2.5 py-0.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-medium hover:bg-slate-50">名前・表記変更</button>
             <span class="bg-white border border-emerald-200 text-emerald-700 font-bold px-2.5 py-0.5 rounded-full">勉強回数: <span id="prog-wb-count">0</span>回</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <span class="text-slate-600 font-medium">総ページ数:</span>
+            <span class="text-slate-600 font-medium">総マス数:</span>
             <input type="number" id="prog-total-pages" min="1" max="300" class="w-16 border border-slate-200 rounded px-2 py-0.5 bg-white text-center font-bold" value="50" />
             <button type="button" id="prog-save-pages" class="bg-emerald-500 text-white font-medium px-2.5 py-1 rounded">変更</button>
             <button type="button" id="prog-delete-wb" class="text-rose-500 font-medium px-2 py-1">削除</button>
@@ -602,7 +657,7 @@
         </div>
         <div>
           <div class="flex justify-between text-xs font-medium text-slate-600 mb-1">
-            <span id="prog-summary">取り組み済み: 0 / 50 ページ</span>
+            <span id="prog-summary">取り組み済み: 0 / 50</span>
             <span id="prog-percent" class="text-emerald-600 font-bold">0%</span>
           </div>
           <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
@@ -621,7 +676,7 @@
               <option value="数学">数学</option><option value="国語">国語</option><option value="理科">理科</option><option value="社会">社会</option>
             </select>
             <select id="rec-workbook" class="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white"></select>
-            <input type="text" id="rec-pages" placeholder="ページ（例: 12-14）" required class="border border-slate-200 rounded-lg px-3 py-2 text-sm" />
+            <input type="text" id="rec-pages" placeholder="範囲（例: 12-14）" required class="border border-slate-200 rounded-lg px-3 py-2 text-sm" />
             <select id="rec-rating" class="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white">
               <option value="great">◎ バッチリ</option><option value="good">◯ だいたいOK</option><option value="hard">△ 要復習</option>
             </select>
@@ -666,6 +721,14 @@
       { key: 'club', label: '部活', color: 'sky' }, { key: 'cram', label: '塾', color: 'purple' },
       { key: 'out', label: '外出', color: 'amber' }, { key: 'free', label: '自由', color: 'emerald' }
     ];
+    const presetConfig = {
+      page: { unitPrefix: 'P.', unitSuffix: '' },
+      number: { unitPrefix: '', unitSuffix: '' },
+      round: { unitPrefix: '第', unitSuffix: '回' },
+      no: { unitPrefix: 'No.', unitSuffix: '' },
+      unit: { unitPrefix: 'Unit ', unitSuffix: '' },
+      question: { unitPrefix: '問', unitSuffix: '' }
+    };
     const defaultData = {
       scheduleTypes: defaultScheduleTypes, calendarVisible: true, countdownVisible: true,
       countdowns: [
@@ -683,13 +746,13 @@
       ],
       records: [{ id: 1, date: new Date().toLocaleDateString('ja-JP'), subject: '国語', workbook: '漢字のワーク', pages: '1-2', rating: 'great', minutes: 20, memo: '読みを重点的に' }],
       workbooks: {
-        '宿題': [{ name: '学校の宿題', totalPages: 20, progress: {}, counts: {} }],
-        '漢検': [{ name: '漢検テキスト', totalPages: 60, progress: {}, counts: {} }],
-        '英語': [{ name: '英語のワーク', totalPages: 50, progress: {}, counts: {} }],
-        '数学': [{ name: '数学のワーク', totalPages: 50, progress: {}, counts: {} }],
-        '国語': [{ name: '漢字のワーク', totalPages: 40, progress: { '1': 'great', '2': 'good' }, counts: { '1': 1, '2': 1 } }],
-        '理科': [{ name: '理科のワーク', totalPages: 50, progress: {}, counts: {} }],
-        '社会': [{ name: '社会のワーク', totalPages: 50, progress: {}, counts: {} }]
+        '宿題': [{ name: '学校の宿題', totalPages: 20, unitPrefix: 'P.', unitSuffix: '', progress: {}, counts: {} }],
+        '漢検': [{ name: '漢検テキスト', totalPages: 60, unitPrefix: 'P.', unitSuffix: '', progress: {}, counts: {} }],
+        '英語': [{ name: '英語のワーク', totalPages: 50, unitPrefix: 'P.', unitSuffix: '', progress: {}, counts: {} }],
+        '数学': [{ name: '数学のワーク', totalPages: 50, unitPrefix: 'P.', unitSuffix: '', progress: {}, counts: {} }],
+        '国語': [{ name: '漢字のワーク', totalPages: 40, unitPrefix: 'P.', unitSuffix: '', progress: { '1': 'great', '2': 'good' }, counts: { '1': 1, '2': 1 } }],
+        '理科': [{ name: '理科のワーク', totalPages: 50, unitPrefix: 'P.', unitSuffix: '', progress: {}, counts: {} }],
+        '社会': [{ name: '社会のワーク', totalPages: 50, unitPrefix: 'P.', unitSuffix: '', progress: {}, counts: {} }]
       },
       projects: [
         {
@@ -717,6 +780,8 @@
     let selectedScheduleDate = todayYMD, calendarMonthDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), 1), saveTimer = null;
 
     function structuredCloneSafe(obj) { return JSON.parse(JSON.stringify(obj)); }
+    function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+    function escapeAttr(s) { return String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
     function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('hidden'); clearTimeout(window._t); window._t = setTimeout(() => el.classList.add('hidden'), 2500); }
     function setSyncStatus(text, tone = 'slate') {
       const el = document.getElementById('sync-status');
@@ -734,6 +799,19 @@
       }, 400);
     }
 
+    function formatUnitLabel(wb, pageNum) {
+      const prefix = wb?.unitPrefix ?? 'P.';
+      const suffix = wb?.unitSuffix ?? '';
+      return `${prefix}${pageNum}${suffix}`;
+    }
+
+    function detectPresetKey(prefix, suffix) {
+      for (const [k, v] of Object.entries(presetConfig)) {
+        if (v.unitPrefix === (prefix ?? 'P.') && v.unitSuffix === (suffix ?? '')) return k;
+      }
+      return 'custom';
+    }
+
     function toggleMenu(id) {
       ['register-menu', 'settings-menu'].forEach(m => {
         const el = document.getElementById(m);
@@ -744,7 +822,6 @@
     document.getElementById('settings-menu-btn').addEventListener('click', (e) => { e.stopPropagation(); toggleMenu('settings-menu'); });
     document.addEventListener('click', () => { document.getElementById('register-menu').classList.add('hidden'); document.getElementById('settings-menu').classList.add('hidden'); });
 
-    // メインタブ＆サブタブ
     function switchMainTab(target) {
       document.querySelectorAll('.tab-btn').forEach(b => {
         b.className = b.dataset.tab === target
@@ -825,7 +902,7 @@
       box.innerHTML = items.length ? items.map(c => {
         const diff = calcDaysLeft(c.date);
         const tone = diff <= 7 && diff >= 0 ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-indigo-50 text-indigo-700 border-indigo-200';
-        return `<div class="inline-flex items-center gap-1.5 border rounded-full px-3 py-1 text-xs font-bold ${tone}"><span>${c.title}</span><span class="bg-white/90 px-1.5 py-0.5 rounded-full text-[11px]">${diff > 0 ? `あと${diff}日` : diff === 0 ? '当日！' : `${Math.abs(diff)}日経過`}</span></div>`;
+        return `<div class="inline-flex items-center gap-1.5 border rounded-full px-3 py-1 text-xs font-bold ${tone}"><span>${escapeHtml(c.title)}</span><span class="bg-white/90 px-1.5 py-0.5 rounded-full text-[11px]">${diff > 0 ? `あと${diff}日` : diff === 0 ? '当日！' : `${Math.abs(diff)}日経過`}</span></div>`;
       }).join('') : '<span class="text-xs text-slate-400">目標なし（⚙ 設定から追加）</span>';
     }
     function resetCountdownForm() { editingCountdownId = null; document.getElementById('cd-title').value = ''; document.getElementById('cd-date').value = todayYMD; document.getElementById('cd-submit-btn').textContent = '＋ 追加'; document.getElementById('cd-cancel-edit-btn').classList.add('hidden'); }
@@ -833,7 +910,7 @@
     window.toggleCountdownVisible = (id, v) => { const c = data.countdowns.find(x => x.id === id); if (c) { c.visible = v; save(); renderCountdowns(); renderCalendar(); } };
     window.deleteCountdown = (id) => { data.countdowns = data.countdowns.filter(x => x.id !== id); save(); renderCountdowns(); renderCountdownManageList(); renderCalendar(); };
     function renderCountdownManageList() {
-      document.getElementById('countdown-manage-list').innerHTML = (data.countdowns || []).map(c => `<div class="flex items-center justify-between border border-slate-200 rounded-xl px-3 py-2 text-xs"><label class="flex items-center gap-2"><input type="checkbox" ${c.visible !== false ? 'checked' : ''} onchange="toggleCountdownVisible(${c.id}, this.checked)" /><span class="font-bold">${c.title}</span><span class="text-slate-500">(${c.date})</span></label><div class="flex gap-2"><button type="button" onclick="startEditCountdown(${c.id})" class="text-sky-600">編集</button><button type="button" onclick="deleteCountdown(${c.id})" class="text-rose-500">削除</button></div></div>`).join('');
+      document.getElementById('countdown-manage-list').innerHTML = (data.countdowns || []).map(c => `<div class="flex items-center justify-between border border-slate-200 rounded-xl px-3 py-2 text-xs"><label class="flex items-center gap-2"><input type="checkbox" ${c.visible !== false ? 'checked' : ''} onchange="toggleCountdownVisible(${c.id}, this.checked)" /><span class="font-bold">${escapeHtml(c.title)}</span><span class="text-slate-500">(${c.date})</span></label><div class="flex gap-2"><button type="button" onclick="startEditCountdown(${c.id})" class="text-sky-600">編集</button><button type="button" onclick="deleteCountdown(${c.id})" class="text-rose-500">削除</button></div></div>`).join('');
     }
     document.getElementById('open-countdown-modal').addEventListener('click', () => { resetCountdownForm(); renderCountdownManageList(); openModal('countdown-modal'); });
     document.getElementById('close-countdown-modal').addEventListener('click', () => closeModal('countdown-modal'));
@@ -850,7 +927,7 @@
     const oneM = new Date(); oneM.setMonth(oneM.getMonth() + 1); document.getElementById('bhw-end-date').value = formatDateYMD(oneM);
     function syncBulkHomeworkWorkbooks() {
       const sub = document.getElementById('bhw-subject').value, sel = document.getElementById('bhw-workbook');
-      sel.innerHTML = `<option value="">フリー入力</option>` + (data.workbooks[sub] || []).map(w => `<option value="${w.name}">${w.name}</option>`).join('');
+      sel.innerHTML = `<option value="">フリー入力</option>` + (data.workbooks[sub] || []).map(w => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`).join('');
       document.getElementById('bhw-title').required = !sel.value;
     }
     function updateBulkHomeworkPreview() {
@@ -870,6 +947,7 @@
       const days = Array.from(document.querySelectorAll('.bhw-day:checked')).map(cb => Number(cb.value));
       if (!days.length || s > eD) return;
       const subject = document.getElementById('bhw-subject').value, workbook = document.getElementById('bhw-workbook').value;
+      const wb = (data.workbooks[subject] || []).find(w => w.name === workbook);
       let cursor = parseInt(document.getElementById('bhw-start-page').value, 10); if (isNaN(cursor)) cursor = null;
       const perDay = Math.max(1, parseInt(document.getElementById('bhw-pages-per-day').value, 10) || 2), autoStep = document.getElementById('bhw-auto-step').checked;
       const rawTitle = document.getElementById('bhw-title').value.trim();
@@ -878,7 +956,8 @@
         if (days.includes(cur.getDay())) {
           let pages = '';
           if (cursor !== null) { const endP = cursor + perDay - 1; pages = perDay > 1 ? `${cursor}-${endP}` : `${cursor}`; if (autoStep) cursor = endP + 1; }
-          data.tasks.push({ id: baseId + added, subject, title: rawTitle || (workbook ? `${workbook}${pages ? ` P.${pages}` : ''}` : '宿題'), status: 'todo', workbook: workbook || '', pages: workbook ? pages : '', dueDate: formatDateYMD(cur) });
+          const label = pages ? formatUnitLabel(wb, pages) : '';
+          data.tasks.push({ id: baseId + added, subject, title: rawTitle || (workbook ? `${workbook}${label ? ` ${label}` : ''}` : '宿題'), status: 'todo', workbook: workbook || '', pages: workbook ? pages : '', dueDate: formatDateYMD(cur) });
           added++;
         }
         cur.setDate(cur.getDate() + 1);
@@ -889,11 +968,11 @@
     // スケジュール＆カレンダー
     function getScheduleTypeMeta(key) { const f = (data.scheduleTypes || []).find(t => t.key === key); return f ? { ...f, ...(colorThemes[f.color] || colorThemes.emerald) } : { key: 'other', label: 'その他', ...colorThemes.emerald }; }
     function renderScheduleTypeSelects() {
-      const html = (data.scheduleTypes || []).map(t => `<option value="${t.key}">${t.label}</option>`).join('');
+      const html = (data.scheduleTypes || []).map(t => `<option value="${escapeHtml(t.key)}">${escapeHtml(t.label)}</option>`).join('');
       document.querySelectorAll('.sch-type-select').forEach(sel => { const prev = sel.value; sel.innerHTML = html; if (prev) sel.value = prev; });
       document.getElementById('sch-type-badges').innerHTML = (data.scheduleTypes || []).map(t => {
         const th = colorThemes[t.color] || colorThemes.emerald;
-        return `<span class="inline-flex items-center gap-1 border rounded-full px-2.5 py-0.5 text-[11px] font-medium ${th.style}">${t.label}<button type="button" onclick="deleteScheduleType('${t.key}')" class="ml-1 font-bold">×</button></span>`;
+        return `<span class="inline-flex items-center gap-1 border rounded-full px-2.5 py-0.5 text-[11px] font-medium ${th.style}">${escapeHtml(t.label)}<button type="button" onclick="deleteScheduleType('${escapeAttr(t.key)}')" class="ml-1 font-bold">×</button></span>`;
       }).join('');
     }
     window.deleteScheduleType = (key) => { if (data.scheduleTypes.length <= 1) return; data.scheduleTypes = data.scheduleTypes.filter(x => x.key !== key); save(); renderScheduleTypeSelects(); renderCalendar(); };
@@ -916,11 +995,11 @@
     function renderSchedules() {
       document.getElementById('today-date-label').textContent = todayYMD;
       const todaySch = (data.schedules || []).filter(s => (s.date || todayYMD) === todayYMD).sort((a, b) => a.start.localeCompare(b.start));
-      document.getElementById('today-schedule-list').innerHTML = todaySch.length ? todaySch.map(s => { const m = getScheduleTypeMeta(s.type); return `<div class="inline-flex items-center gap-2 border rounded-xl px-3 py-1.5 text-xs font-medium ${m.style}"><span>${s.start}〜${s.end}</span><span>${m.label}</span><span>${s.title}</span></div>`; }).join('') : '<span class="text-xs text-slate-400">今日の予定はありません</span>';
+      document.getElementById('today-schedule-list').innerHTML = todaySch.length ? todaySch.map(s => { const m = getScheduleTypeMeta(s.type); return `<div class="inline-flex items-center gap-2 border rounded-xl px-3 py-1.5 text-xs font-medium ${m.style}"><span>${escapeHtml(s.start)}〜${escapeHtml(s.end)}</span><span>${escapeHtml(m.label)}</span><span>${escapeHtml(s.title)}</span></div>`; }).join('') : '<span class="text-xs text-slate-400">今日の予定はありません</span>';
       const selSch = (data.schedules || []).filter(s => (s.date || todayYMD) === selectedScheduleDate).sort((a, b) => a.start.localeCompare(b.start));
-      document.getElementById('schedule-list').innerHTML = selSch.length ? selSch.map(s => { const m = getScheduleTypeMeta(s.type); return `<div class="inline-flex items-center gap-2 border rounded-xl px-3 py-1.5 text-xs font-medium ${m.style}"><span>${s.start}〜${s.end}</span><span>${s.title}</span><button onclick="deleteSchedule(${s.id})" class="ml-1">×</button></div>`; }).join('') : '<span class="text-xs text-slate-400">予定なし</span>';
+      document.getElementById('schedule-list').innerHTML = selSch.length ? selSch.map(s => { const m = getScheduleTypeMeta(s.type); return `<div class="inline-flex items-center gap-2 border rounded-xl px-3 py-1.5 text-xs font-medium ${m.style}"><span>${escapeHtml(s.start)}〜${escapeHtml(s.end)}</span><span>${escapeHtml(s.title)}</span><button onclick="deleteSchedule(${s.id})" class="ml-1">×</button></div>`; }).join('') : '<span class="text-xs text-slate-400">予定なし</span>';
       const selTasks = (data.tasks || []).filter(t => (t.dueDate || todayYMD) === selectedScheduleDate);
-      document.getElementById('selected-date-tasks').innerHTML = selTasks.length ? selTasks.map(t => `<div class="flex items-center justify-between border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white"><span class="${t.status === 'done' ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">[${t.subject}] ${t.title}</span><span class="text-[10px] text-slate-500">${t.status === 'done' ? '完了' : t.status === 'doing' ? '進行中' : '未着手'}</span></div>`).join('') : '<span class="text-xs text-slate-400">この日の宿題はありません</span>';
+      document.getElementById('selected-date-tasks').innerHTML = selTasks.length ? selTasks.map(t => `<div class="flex items-center justify-between border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white"><span class="${t.status === 'done' ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">[${escapeHtml(t.subject)}] ${escapeHtml(t.title)}</span><span class="text-[10px] text-slate-500">${t.status === 'done' ? '完了' : t.status === 'doing' ? '進行中' : '未着手'}</span></div>`).join('') : '<span class="text-xs text-slate-400">この日の宿題はありません</span>';
     }
     window.deleteSchedule = (id) => { data.schedules = data.schedules.filter(s => s.id !== id); save(); renderSchedules(); renderCalendar(); };
     function renderCalendar() {
@@ -936,7 +1015,7 @@
         const ymd = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const sc = schMap[ymd] || [], tk = taskMap[ymd] || [];
         const isSel = ymd === selectedScheduleDate, isToday = ymd === todayYMD;
-        cells.push(`<button type="button" onclick="setSelectedScheduleDate('${ymd}')" class="h-16 rounded-lg border p-1.5 text-left flex flex-col justify-between ${isSel ? 'border-emerald-500 bg-emerald-50/60 ring-1 ring-emerald-500' : 'border-slate-200 bg-white hover:bg-slate-50'}"><div class="flex items-center justify-between"><span class="font-bold ${isToday ? 'text-emerald-600' : 'text-slate-700'}">${day}</span>${tk.length ? `<span class="text-[9px] bg-emerald-100 text-emerald-700 font-bold px-1 rounded">宿${tk.length}</span>` : ''}</div><div class="text-[10px] text-slate-600 truncate">${sc[0] ? `・${sc[0].title}` : ''}</div></button>`);
+        cells.push(`<button type="button" onclick="setSelectedScheduleDate('${ymd}')" class="h-16 rounded-lg border p-1.5 text-left flex flex-col justify-between ${isSel ? 'border-emerald-500 bg-emerald-50/60 ring-1 ring-emerald-500' : 'border-slate-200 bg-white hover:bg-slate-50'}"><div class="flex items-center justify-between"><span class="font-bold ${isToday ? 'text-emerald-600' : 'text-slate-700'}">${day}</span>${tk.length ? `<span class="text-[9px] bg-emerald-100 text-emerald-700 font-bold px-1 rounded">宿${tk.length}</span>` : ''}</div><div class="text-[10px] text-slate-600 truncate">${sc[0] ? `・${escapeHtml(sc[0].title)}` : ''}</div></button>`);
       }
       document.getElementById('calendar-grid').innerHTML = cells.join('');
     }
@@ -959,7 +1038,7 @@
     const subjectColor = { '宿題': 'bg-pink-100 text-pink-700', '漢検': 'bg-orange-100 text-orange-700', '英語': 'bg-sky-100 text-sky-700', '数学': 'bg-emerald-100 text-emerald-700', '国語': 'bg-rose-100 text-rose-700', '理科': 'bg-amber-100 text-amber-700', '社会': 'bg-violet-100 text-violet-700' };
     function syncTaskWorkbooks() {
       const sub = document.getElementById('task-subject').value, sel = document.getElementById('task-workbook');
-      sel.innerHTML = `<option value="">フリー入力</option>` + (data.workbooks[sub] || []).map(w => `<option value="${w.name}">${w.name}</option>`).join('');
+      sel.innerHTML = `<option value="">フリー入力</option>` + (data.workbooks[sub] || []).map(w => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`).join('');
       document.getElementById('task-title').required = !sel.value;
     }
     document.getElementById('task-subject').addEventListener('change', syncTaskWorkbooks);
@@ -981,7 +1060,7 @@
       ['todo', 'doing', 'done'].forEach(st => {
         const list = (data.tasks || []).filter(t => t.status === st && (t.dueDate || todayYMD) === todayYMD);
         document.getElementById('count-' + st).textContent = list.length;
-        document.getElementById('col-' + st).innerHTML = list.map(t => `<div draggable="true" data-id="${t.id}" class="task-card bg-white rounded-xl p-3 border border-slate-200 shadow-sm cursor-grab"><div class="flex items-center justify-between mb-1.5"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${subjectColor[t.subject] || 'bg-slate-100'}">${t.subject}</span><button onclick="deleteTask(${t.id})" class="text-slate-300 hover:text-rose-500 text-xs">削除</button></div><p class="text-sm font-medium text-slate-800 mb-2">${t.title}</p><div class="flex gap-1">${st !== 'todo' ? `<button onclick="moveTask(${t.id},'todo')" class="text-[10px] px-2 py-0.5 rounded bg-slate-100">未着手</button>` : ''}${st !== 'doing' ? `<button onclick="moveTask(${t.id},'doing')" class="text-[10px] px-2 py-0.5 rounded bg-amber-100 text-amber-800">進行中</button>` : ''}${st !== 'done' ? `<button onclick="moveTask(${t.id},'done')" class="text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">完了</button>` : ''}</div></div>`).join('');
+        document.getElementById('col-' + st).innerHTML = list.map(t => `<div draggable="true" data-id="${t.id}" class="task-card bg-white rounded-xl p-3 border border-slate-200 shadow-sm cursor-grab"><div class="flex items-center justify-between mb-1.5"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${subjectColor[t.subject] || 'bg-slate-100'}">${escapeHtml(t.subject)}</span><button onclick="deleteTask(${t.id})" class="text-slate-300 hover:text-rose-500 text-xs">削除</button></div><p class="text-sm font-medium text-slate-800 mb-2">${escapeHtml(t.title)}</p><div class="flex gap-1">${st !== 'todo' ? `<button onclick="moveTask(${t.id},'todo')" class="text-[10px] px-2 py-0.5 rounded bg-slate-100">未着手</button>` : ''}${st !== 'doing' ? `<button onclick="moveTask(${t.id},'doing')" class="text-[10px] px-2 py-0.5 rounded bg-amber-100 text-amber-800">進行中</button>` : ''}${st !== 'done' ? `<button onclick="moveTask(${t.id},'done')" class="text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">完了</button>` : ''}</div></div>`).join('');
       });
       document.querySelectorAll('.task-card').forEach(c => c.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', c.dataset.id)));
       updateStats(); renderSchedules();
@@ -1004,9 +1083,10 @@
 
     function openCompleteModal(ctx) {
       pendingCompleteContext = ctx;
-      document.getElementById('comp-task-label').textContent = `${ctx.payload.subject} / ${ctx.payload.workbook} P.${ctx.payload.pages}`;
+      const wb = (data.workbooks[ctx.payload.subject] || []).find(w => w.name === ctx.payload.workbook);
+      document.getElementById('comp-task-label').textContent = `${ctx.payload.subject} / ${ctx.payload.workbook} ${formatUnitLabel(wb, ctx.payload.pages)}`;
       const pages = parsePages(ctx.payload.pages), box = document.getElementById('comp-per-page-box'), list = document.getElementById('comp-per-page-list');
-      if (pages.length > 1) { box.classList.remove('hidden'); list.innerHTML = pages.map(p => `<div class="flex items-center justify-between bg-white border rounded-lg px-2 py-1 text-xs"><span>P.${p}</span><select data-page="${p}" class="comp-page-rating border rounded px-1"><option value="great">◎</option><option value="good">◯</option><option value="hard">△</option></select></div>`).join(''); }
+      if (pages.length > 1) { box.classList.remove('hidden'); list.innerHTML = pages.map(p => `<div class="flex items-center justify-between bg-white border rounded-lg px-2 py-1 text-xs"><span>${escapeHtml(formatUnitLabel(wb, p))}</span><select data-page="${p}" class="comp-page-rating border rounded px-1"><option value="great">◎</option><option value="good">◯</option><option value="hard">△</option></select></div>`).join(''); }
       else box.classList.add('hidden');
       openModal('complete-record-modal');
     }
@@ -1027,15 +1107,17 @@
     window.deleteTask = (id) => { data.tasks = data.tasks.filter(t => t.id !== id); save(); renderTasks(); renderCalendar(); };
     document.getElementById('task-form').addEventListener('submit', e => {
       e.preventDefault();
-      const sub = document.getElementById('task-subject').value, wb = document.getElementById('task-workbook').value, pages = document.getElementById('task-pages').value.trim();
-      const title = document.getElementById('task-title').value.trim() || (wb ? `${wb}${pages ? ` P.${pages}` : ''}` : '');
+      const sub = document.getElementById('task-subject').value, wbName = document.getElementById('task-workbook').value, pages = document.getElementById('task-pages').value.trim();
+      const wb = (data.workbooks[sub] || []).find(w => w.name === wbName);
+      const label = pages ? formatUnitLabel(wb, pages) : '';
+      const title = document.getElementById('task-title').value.trim() || (wbName ? `${wbName}${label ? ` ${label}` : ''}` : '');
       if (!title) return;
-      data.tasks.push({ id: Date.now(), subject: sub, title, status: document.getElementById('task-status').value, workbook: wb || '', pages: wb ? pages : '', dueDate: selectedScheduleDate });
+      data.tasks.push({ id: Date.now(), subject: sub, title, status: document.getElementById('task-status').value, workbook: wbName || '', pages: wbName ? pages : '', dueDate: selectedScheduleDate });
       document.getElementById('task-title').value = ''; document.getElementById('task-pages').value = ''; save(); renderTasks(); renderCalendar(); closeModal('task-modal'); showToast('タスクを追加しました');
     });
 
     // 記録＆ワーク進捗
-    function syncRecordWorkbooks() { document.getElementById('rec-workbook').innerHTML = (data.workbooks[document.getElementById('rec-subject').value] || []).map(w => `<option value="${w.name}">${w.name}</option>`).join(''); }
+    function syncRecordWorkbooks() { document.getElementById('rec-workbook').innerHTML = (data.workbooks[document.getElementById('rec-subject').value] || []).map(w => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`).join(''); }
     document.getElementById('rec-subject').addEventListener('change', syncRecordWorkbooks);
     function addRecordAndApplyProgress({ subject, workbook, pages, rating, perPageRatings = {}, minutes, memo }) {
       data.records.unshift({ id: Date.now(), date: new Date().toLocaleDateString('ja-JP'), subject, workbook, pages, rating, minutes: Number(minutes) || 0, memo: memo || '' });
@@ -1045,10 +1127,13 @@
     }
     const ratingLabel = { great: '◎ バッチリ', good: '◯ だいたいOK', hard: '△ 要復習' }, ratingBadge = { great: 'bg-emerald-100 text-emerald-700', good: 'bg-sky-100 text-sky-700', hard: 'bg-amber-100 text-amber-700' };
     function renderRecords() {
-      document.getElementById('record-list').innerHTML = data.records.length ? data.records.map(r => `<div class="py-3 flex flex-wrap items-center justify-between gap-2"><div><span class="text-xs text-slate-400 mr-2">${r.date}</span><span class="text-sm font-bold">${r.workbook} P.${r.pages}</span><p class="text-xs text-slate-500">${r.memo || ''}</p></div><div class="flex items-center gap-2"><span class="text-xs text-slate-500">${r.minutes}分</span><span class="text-xs font-bold px-2.5 py-1 rounded-lg ${ratingBadge[r.rating]}">${ratingLabel[r.rating]}</span><button onclick="openEditRecord(${r.id})" class="text-xs text-sky-600">編集</button><button onclick="deleteRecord(${r.id})" class="text-xs text-rose-500">削除</button></div></div>`).join('') : '<p class="text-sm text-slate-400 py-4 text-center">記録なし</p>';
+      document.getElementById('record-list').innerHTML = data.records.length ? data.records.map(r => {
+        const wb = (data.workbooks[r.subject] || []).find(w => w.name === r.workbook);
+        return `<div class="py-3 flex flex-wrap items-center justify-between gap-2"><div><span class="text-xs text-slate-400 mr-2">${escapeHtml(r.date)}</span><span class="text-sm font-bold">${escapeHtml(r.workbook)} ${escapeHtml(formatUnitLabel(wb, r.pages))}</span><p class="text-xs text-slate-500">${escapeHtml(r.memo || '')}</p></div><div class="flex items-center gap-2"><span class="text-xs text-slate-500">${r.minutes}分</span><span class="text-xs font-bold px-2.5 py-1 rounded-lg ${ratingBadge[r.rating]}">${ratingLabel[r.rating]}</span><button onclick="openEditRecord(${r.id})" class="text-xs text-sky-600">編集</button><button onclick="deleteRecord(${r.id})" class="text-xs text-rose-500">削除</button></div></div>`;
+      }).join('') : '<p class="text-sm text-slate-400 py-4 text-center">記録なし</p>';
       updateStats();
     }
-    window.openEditRecord = (id) => { const r = data.records.find(x => x.id === id); if (!r) return; editingRecordId = id; document.getElementById('edit-rec-subject').value = r.subject; document.getElementById('edit-rec-workbook').innerHTML = (data.workbooks[r.subject] || []).map(w => `<option value="${w.name}">${w.name}</option>`).join(''); document.getElementById('edit-rec-workbook').value = r.workbook; document.getElementById('edit-rec-pages').value = r.pages; document.getElementById('edit-rec-minutes').value = r.minutes; document.getElementById('edit-rec-rating').value = r.rating; document.getElementById('edit-rec-memo').value = r.memo || ''; openModal('edit-record-modal'); };
+    window.openEditRecord = (id) => { const r = data.records.find(x => x.id === id); if (!r) return; editingRecordId = id; document.getElementById('edit-rec-subject').value = r.subject; document.getElementById('edit-rec-workbook').innerHTML = (data.workbooks[r.subject] || []).map(w => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`).join(''); document.getElementById('edit-rec-workbook').value = r.workbook; document.getElementById('edit-rec-pages').value = r.pages; document.getElementById('edit-rec-minutes').value = r.minutes; document.getElementById('edit-rec-rating').value = r.rating; document.getElementById('edit-rec-memo').value = r.memo || ''; openModal('edit-record-modal'); };
     document.getElementById('close-edit-record-modal').addEventListener('click', () => closeModal('edit-record-modal'));
     document.getElementById('edit-record-form').addEventListener('submit', e => { e.preventDefault(); const idx = data.records.findIndex(x => x.id === editingRecordId); if (idx === -1) return; data.records[idx] = { ...data.records[idx], subject: document.getElementById('edit-rec-subject').value, workbook: document.getElementById('edit-rec-workbook').value, pages: document.getElementById('edit-rec-pages').value.trim(), minutes: Number(document.getElementById('edit-rec-minutes').value) || 0, rating: document.getElementById('edit-rec-rating').value, memo: document.getElementById('edit-rec-memo').value.trim() }; save(); renderRecords(); closeModal('edit-record-modal'); });
     window.deleteRecord = (id) => { data.records = data.records.filter(x => x.id !== id); save(); renderRecords(); };
@@ -1056,15 +1141,69 @@
 
     const cycle = ['', 'hard', 'good', 'great'], cellStyle = { '': 'bg-slate-100 text-slate-500 border-slate-200', 'hard': 'bg-amber-300 text-amber-900 border-amber-400', 'good': 'bg-sky-400 text-white border-sky-500', 'great': 'bg-emerald-500 text-white border-emerald-600' };
     document.getElementById('toggle-reset-mode').addEventListener('click', e => { resetMode = !resetMode; e.currentTarget.textContent = `回数リセットモード: ${resetMode ? 'ON' : 'OFF'}`; });
-    function openResetModal(p) { const wb = (data.workbooks[document.getElementById('prog-subject').value] || [])[currentWorkbookIdx]; if (!wb) return; pendingResetPage = p; document.getElementById('reset-modal-title').textContent = `P.${p} のリセット`; document.getElementById('reset-modal-desc').textContent = `現在の回数: ${Number(wb.counts?.[String(p)]) || 0}回`; openModal('reset-page-modal'); }
+    function openResetModal(p) { const wb = (data.workbooks[document.getElementById('prog-subject').value] || [])[currentWorkbookIdx]; if (!wb) return; pendingResetPage = p; document.getElementById('reset-modal-title').textContent = `${formatUnitLabel(wb, p)} のリセット`; document.getElementById('reset-modal-desc').textContent = `現在の回数: ${Number(wb.counts?.[String(p)]) || 0}回`; openModal('reset-page-modal'); }
     document.getElementById('close-reset-modal').addEventListener('click', () => closeModal('reset-page-modal'));
     document.getElementById('reset-count-only-btn').addEventListener('click', () => { const wb = (data.workbooks[document.getElementById('prog-subject').value] || [])[currentWorkbookIdx]; if (!wb) return; wb.counts = wb.counts || {}; wb.counts[String(pendingResetPage)] = 0; save(); renderProgress(); renderProjects(); closeModal('reset-page-modal'); });
     document.getElementById('reset-both-btn').addEventListener('click', () => { const wb = (data.workbooks[document.getElementById('prog-subject').value] || [])[currentWorkbookIdx]; if (!wb) return; wb.counts = wb.counts || {}; wb.progress = wb.progress || {}; wb.counts[String(pendingResetPage)] = 0; delete wb.progress[String(pendingResetPage)]; save(); renderProgress(); renderProjects(); closeModal('reset-page-modal'); });
 
+    // ワーク名・マス表記変更モーダル
+    function updateWorkbookPreview() {
+      const prefix = document.getElementById('edit-wb-prefix').value;
+      const suffix = document.getElementById('edit-wb-suffix').value;
+      const sample = { unitPrefix: prefix, unitSuffix: suffix };
+      document.getElementById('edit-wb-preview').textContent = [1, 2, 3].map(n => formatUnitLabel(sample, n)).join(', ');
+    }
+    document.getElementById('prog-rename-wb').addEventListener('click', () => {
+      const sub = document.getElementById('prog-subject').value;
+      const wb = (data.workbooks[sub] || [])[currentWorkbookIdx]; if (!wb) return;
+      const prefix = wb.unitPrefix ?? 'P.';
+      const suffix = wb.unitSuffix ?? '';
+      document.getElementById('edit-wb-name').value = wb.name;
+      document.getElementById('edit-wb-prefix').value = prefix;
+      document.getElementById('edit-wb-suffix').value = suffix;
+      document.getElementById('edit-wb-preset').value = detectPresetKey(prefix, suffix);
+      updateWorkbookPreview();
+      openModal('edit-workbook-modal');
+    });
+    document.getElementById('edit-wb-preset').addEventListener('change', (e) => {
+      const cfg = presetConfig[e.target.value];
+      if (!cfg) return;
+      document.getElementById('edit-wb-prefix').value = cfg.unitPrefix;
+      document.getElementById('edit-wb-suffix').value = cfg.unitSuffix;
+      updateWorkbookPreview();
+    });
+    ['edit-wb-prefix', 'edit-wb-suffix'].forEach(id => document.getElementById(id).addEventListener('input', () => {
+      document.getElementById('edit-wb-preset').value = 'custom';
+      updateWorkbookPreview();
+    }));
+    document.getElementById('cancel-edit-workbook').addEventListener('click', () => closeModal('edit-workbook-modal'));
+    document.getElementById('edit-workbook-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const sub = document.getElementById('prog-subject').value;
+      const list = data.workbooks[sub] || [];
+      const wb = list[currentWorkbookIdx]; if (!wb) return;
+      const newName = document.getElementById('edit-wb-name').value.trim();
+      if (!newName) return;
+      if (list.some((w, i) => i !== currentWorkbookIdx && w.name === newName)) {
+        showToast('同じ名前のワークがすでにあります'); return;
+      }
+      const oldName = wb.name;
+      wb.name = newName;
+      wb.unitPrefix = document.getElementById('edit-wb-prefix').value;
+      wb.unitSuffix = document.getElementById('edit-wb-suffix').value;
+
+      if (oldName !== newName) {
+        (data.records || []).forEach(r => { if (r.subject === sub && r.workbook === oldName) r.workbook = newName; });
+        (data.tasks || []).forEach(t => { if (t.subject === sub && t.workbook === oldName) t.workbook = newName; });
+        (data.projects || []).forEach(p => { (p.items || []).forEach(it => { if (it.subject === sub && it.workbook === oldName) it.workbook = newName; }); });
+      }
+      save(); renderAll(); closeModal('edit-workbook-modal'); showToast('ワークを更新しました');
+    });
+
     function renderProgress() {
       const sub = document.getElementById('prog-subject').value, wbs = data.workbooks[sub] || [];
       if (currentWorkbookIdx >= wbs.length) currentWorkbookIdx = 0;
-      document.getElementById('workbook-tabs').innerHTML = wbs.map((w, i) => `<button onclick="selectWorkbook(${i})" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border ${i === currentWorkbookIdx ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200'}">${w.name}</button>`).join('');
+      document.getElementById('workbook-tabs').innerHTML = wbs.map((w, i) => `<button onclick="selectWorkbook(${i})" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border ${i === currentWorkbookIdx ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200'}">${escapeHtml(w.name)}</button>`).join('');
       const wb = wbs[currentWorkbookIdx]; if (!wb) return;
       document.getElementById('prog-current-wb-title').textContent = `${sub}：${wb.name}`;
       document.getElementById('prog-total-pages').value = wb.totalPages;
@@ -1072,16 +1211,21 @@
       let done = 0;
       document.getElementById('progress-grid').innerHTML = Array.from({ length: wb.totalPages }, (_, i) => {
         const p = i + 1, st = wb.progress?.[String(p)] || '', cnt = Number(wb.counts?.[String(p)]) || 0; if (st) done++;
-        return `<button type="button" onclick="handlePageClick(${p})" oncontextmenu="event.preventDefault();openResetModal(${p})" class="relative h-12 rounded-xl border font-bold text-sm ${cellStyle[st] || cellStyle['']}">P.${p}${cnt > 0 ? `<span class="absolute -top-1.5 -right-1.5 bg-slate-800 text-white text-[10px] px-1.5 py-0.5 rounded-full">×${cnt}</span>` : ''}</button>`;
+        return `<button type="button" onclick="handlePageClick(${p})" oncontextmenu="event.preventDefault();openResetModal(${p})" class="relative h-12 rounded-xl border font-bold text-xs sm:text-sm px-1 truncate ${cellStyle[st] || cellStyle['']}">${escapeHtml(formatUnitLabel(wb, p))}${cnt > 0 ? `<span class="absolute -top-1.5 -right-1.5 bg-slate-800 text-white text-[10px] px-1.5 py-0.5 rounded-full">×${cnt}</span>` : ''}</button>`;
       }).join('');
       const pct = Math.round((done / wb.totalPages) * 100);
-      document.getElementById('prog-summary').textContent = `取り組み済み: ${done} / ${wb.totalPages} ページ`;
+      document.getElementById('prog-summary').textContent = `取り組み済み: ${done} / ${wb.totalPages}`;
       document.getElementById('prog-percent').textContent = `${pct}%`; document.getElementById('prog-bar').style.width = `${pct}%`;
     }
     window.selectWorkbook = (i) => { currentWorkbookIdx = i; renderProgress(); };
     window.handlePageClick = (p) => { if (resetMode) return openResetModal(p); const wb = (data.workbooks[document.getElementById('prog-subject').value] || [])[currentWorkbookIdx]; if (!wb) return; wb.progress = wb.progress || {}; const next = cycle[(cycle.indexOf(wb.progress[String(p)] || '') + 1) % cycle.length]; if (next) wb.progress[String(p)] = next; else delete wb.progress[String(p)]; save(); renderProgress(); renderProjects(); };
     document.getElementById('prog-subject').addEventListener('change', () => { currentWorkbookIdx = 0; renderProgress(); });
-    document.getElementById('add-workbook-form').addEventListener('submit', e => { e.preventDefault(); const sub = document.getElementById('prog-subject').value; data.workbooks[sub].push({ name: document.getElementById('new-wb-name').value.trim(), totalPages: Math.max(1, Math.min(300, Number(document.getElementById('new-wb-pages').value) || 30)), progress: {}, counts: {} }); currentWorkbookIdx = data.workbooks[sub].length - 1; document.getElementById('new-wb-name').value = ''; save(); renderProgress(); });
+    document.getElementById('add-workbook-form').addEventListener('submit', e => {
+      e.preventDefault(); const sub = document.getElementById('prog-subject').value;
+      const cfg = presetConfig[document.getElementById('new-wb-preset').value] || presetConfig.page;
+      data.workbooks[sub].push({ name: document.getElementById('new-wb-name').value.trim(), totalPages: Math.max(1, Math.min(300, Number(document.getElementById('new-wb-pages').value) || 30)), unitPrefix: cfg.unitPrefix, unitSuffix: cfg.unitSuffix, progress: {}, counts: {} });
+      currentWorkbookIdx = data.workbooks[sub].length - 1; document.getElementById('new-wb-name').value = ''; save(); renderProgress(); syncTaskWorkbooks(); syncBulkHomeworkWorkbooks(); syncRecordWorkbooks();
+    });
     document.getElementById('prog-save-pages').addEventListener('click', () => { const wb = (data.workbooks[document.getElementById('prog-subject').value] || [])[currentWorkbookIdx]; if (!wb) return; wb.totalPages = Math.max(1, Math.min(300, Number(document.getElementById('prog-total-pages').value) || 50)); save(); renderProgress(); });
     document.getElementById('prog-delete-wb').addEventListener('click', () => { const sub = document.getElementById('prog-subject').value; if (data.workbooks[sub].length <= 1) return; data.workbooks[sub].splice(currentWorkbookIdx, 1); currentWorkbookIdx = 0; save(); renderProgress(); });
 
@@ -1110,14 +1254,16 @@
       const sub = document.getElementById('proj-item-subject')?.value;
       const sel = document.getElementById('proj-item-wb');
       if (!sub || !sel) return;
-      sel.innerHTML = `<option value="">ワーク連動なし</option>` + (data.workbooks[sub] || []).map(w => `<option value="${w.name}">${w.name}</option>`).join('');
+      sel.innerHTML = `<option value="">ワーク連動なし</option>` + (data.workbooks[sub] || []).map(w => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`).join('');
     };
     window.addProjectItem = (e) => {
       e.preventDefault(); const p = data.projects[currentProjectIdx]; if (!p) return;
       const subject = document.getElementById('proj-item-subject').value;
       const workbook = document.getElementById('proj-item-wb').value;
       const pages = document.getElementById('proj-item-pages').value.trim();
-      const title = document.getElementById('proj-item-title').value.trim() || (workbook ? `${workbook}${pages ? ` P.${pages}` : ''}` : '');
+      const wb = (data.workbooks[subject] || []).find(w => w.name === workbook);
+      const label = pages ? formatUnitLabel(wb, pages) : '';
+      const title = document.getElementById('proj-item-title').value.trim() || (workbook ? `${workbook}${label ? ` ${label}` : ''}` : '');
       if (!title) return;
       p.items.push({ id: Date.now(), subject, title, workbook, pages, done: false });
       save(); renderProjects();
@@ -1161,7 +1307,7 @@
 
     function renderProjects() {
       if (currentProjectIdx >= data.projects.length) currentProjectIdx = 0;
-      document.getElementById('project-tabs').innerHTML = data.projects.map((p, i) => `<button onclick="selectProject(${i})" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border ${i === currentProjectIdx ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200'}">${p.title}</button>`).join('');
+      document.getElementById('project-tabs').innerHTML = data.projects.map((p, i) => `<button onclick="selectProject(${i})" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border ${i === currentProjectIdx ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200'}">${escapeHtml(p.title)}</button>`).join('');
       const p = data.projects[currentProjectIdx];
       renderTodayProjectBar();
       if (!p) { document.getElementById('project-detail').innerHTML = ''; return; }
@@ -1175,7 +1321,7 @@
       document.getElementById('project-detail').innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50/60 border border-indigo-100 rounded-xl px-4 py-3 text-xs">
           <div>
-            <span class="font-bold text-slate-800 text-sm">${p.title}</span>
+            <span class="font-bold text-slate-800 text-sm">${escapeHtml(p.title)}</span>
             <span class="ml-2 text-indigo-700 font-bold">期限: ${p.due}（${diff > 0 ? `あと${diff}日` : diff === 0 ? '今日が期限' : `${Math.abs(diff)}日超過`}）</span>
           </div>
           <div class="flex items-center gap-2">
@@ -1207,18 +1353,19 @@
                 ${st.pages.map(pg => {
                   const status = st.wb?.progress?.[String(pg)] || '';
                   const cnt = Number(st.wb?.counts?.[String(pg)]) || 0;
-                  return `<button type="button" onclick="toggleProjectMiniPage('${it.subject}','${it.workbook}',${pg})" class="relative h-9 rounded-lg border text-xs font-bold transition hover:scale-105 ${cellStyle[status] || cellStyle['']}">P.${pg}${cnt > 0 ? `<span class="absolute -top-1 -right-1 bg-slate-800 text-white text-[9px] px-1 rounded-full leading-tight">×${cnt}</span>` : ''}</button>`;
+                  return `<button type="button" onclick="toggleProjectMiniPage('${escapeAttr(it.subject)}','${escapeAttr(it.workbook)}',${pg})" class="relative h-9 rounded-lg border text-xs font-bold px-1 truncate transition hover:scale-105 ${cellStyle[status] || cellStyle['']}">${escapeHtml(formatUnitLabel(st.wb, pg))}${cnt > 0 ? `<span class="absolute -top-1 -right-1 bg-slate-800 text-white text-[9px] px-1 rounded-full leading-tight">×${cnt}</span>` : ''}</button>`;
                 }).join('')}
               </div>` : '';
             const allDone = st.pages.length ? st.done === st.total : it.done;
+            const rangeLabel = it.workbook && it.pages ? `${it.workbook} ${formatUnitLabel(st.wb, it.pages)}（${st.done}/${st.total}）` : '';
             return `
               <div class="border border-slate-200 rounded-xl p-3 bg-white">
                 <div class="flex items-center justify-between gap-2 text-sm">
                   <label class="flex items-center gap-2 cursor-pointer flex-wrap">
                     <input type="checkbox" ${allDone ? 'checked' : ''} ${st.pages.length ? 'disabled' : ''} onchange="toggleProjectItem(${it.id})" />
-                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${subjectColor[it.subject] || 'bg-slate-100'}">${it.subject || '宿題'}</span>
-                    <span class="${allDone ? 'line-through text-slate-400' : 'text-slate-800 font-bold'}">${it.title}</span>
-                    ${it.workbook && it.pages ? `<span class="text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-medium">${it.workbook} P.${it.pages}（${st.done}/${st.total}）</span>` : ''}
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${subjectColor[it.subject] || 'bg-slate-100'}">${escapeHtml(it.subject || '宿題')}</span>
+                    <span class="${allDone ? 'line-through text-slate-400' : 'text-slate-800 font-bold'}">${escapeHtml(it.title)}</span>
+                    ${rangeLabel ? `<span class="text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-medium">${escapeHtml(rangeLabel)}</span>` : ''}
                   </label>
                   <button type="button" onclick="deleteProjectItem(${it.id})" class="text-xs text-slate-300 hover:text-rose-500">削除</button>
                 </div>
