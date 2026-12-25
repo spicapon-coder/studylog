@@ -194,6 +194,44 @@
     </div>
   </div>
 
+  <!-- カレンダー予定修正モーダル -->
+  <div id="edit-schedule-modal" class="fixed inset-0 z-40 bg-slate-900/40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-xl space-y-4">
+      <div>
+        <h2 class="font-bold text-slate-800 text-lg">予定を修正</h2>
+        <p class="text-sm text-slate-500 mt-0.5">日付・時間・種別・内容を変更できます。</p>
+      </div>
+      <form id="edit-schedule-form" class="space-y-3 text-sm">
+        <div>
+          <label class="block font-medium text-slate-600 mb-1">日付</label>
+          <input type="date" id="edit-sch-date" required class="w-full border border-slate-200 rounded-lg px-3 py-2 bg-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium text-slate-600 mb-1">開始時刻</label>
+            <input type="time" id="edit-sch-start" required class="w-full border border-slate-200 rounded-lg px-3 py-2 bg-white" />
+          </div>
+          <div>
+            <label class="block font-medium text-slate-600 mb-1">終了時刻</label>
+            <input type="time" id="edit-sch-end" required class="w-full border border-slate-200 rounded-lg px-3 py-2 bg-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-medium text-slate-600 mb-1">種別</label>
+          <select id="edit-sch-type" class="sch-type-select w-full border border-slate-200 rounded-lg px-3 py-2 bg-white"></select>
+        </div>
+        <div>
+          <label class="block font-medium text-slate-600 mb-1">内容（空欄なら種別名）</label>
+          <input type="text" id="edit-sch-title" placeholder="例: 部活・塾（数学）" class="w-full border border-slate-200 rounded-lg px-3 py-2" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancel-edit-schedule" class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600">キャンセル</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-600 text-white font-medium">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- タスク・宿題 1件追加モーダル -->
   <div id="task-modal" class="fixed inset-0 z-40 bg-slate-900/40 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-5 shadow-xl space-y-4">
@@ -551,12 +589,8 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="font-bold text-lg text-slate-800">テスト・課題管理</h2>
-            <p class="text-sm text-slate-500 mt-0.5">ミニマスをタップすると「ワーク進捗・回数・学習記録」と双方向で連動します。右クリックでリセット。</p>
+            <p class="text-sm text-slate-500 mt-0.5">ミニマスをタップすると記録・進捗フォームが開きます。右クリックでリセット。</p>
           </div>
-          <label class="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2 text-sm font-medium text-emerald-900 cursor-pointer">
-            <input type="checkbox" id="proj-log-records-toggle" checked />
-            <span>ミニマス操作で学習記録にも反映</span>
-          </label>
         </div>
 
         <form id="create-project-form" class="flex flex-wrap items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-sm">
@@ -602,7 +636,7 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
           <div class="space-y-2">
-            <h4 class="font-bold text-sm text-slate-700">選択日の予定</h4>
+            <h4 class="font-bold text-sm text-slate-700">選択日の予定（タップで編集）</h4>
             <div id="schedule-list" class="flex flex-wrap gap-2"></div>
           </div>
           <div class="space-y-2">
@@ -791,7 +825,7 @@
     let currentRoom = JSON.parse(localStorage.getItem(ROOM_STORAGE_KEY) || 'null');
     let currentWorkbookIdx = 0, currentProjectIdx = 0, resetMode = false;
     let pendingResetTarget = null, pendingCompleteContext = null;
-    let editingCountdownId = null, editingRecordId = null;
+    let editingCountdownId = null, editingRecordId = null, editingScheduleId = null;
     let selectedScheduleDate = todayYMD, calendarMonthDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), 1), saveTimer = null;
 
     function structuredCloneSafe(obj) { return JSON.parse(JSON.stringify(obj)); }
@@ -857,10 +891,7 @@
       if (data.subjects.some((x, i) => i !== idx && x.name === name)) { showToast('同じ教科名がすでにあります'); renderSubjectManageList(); return; }
       const oldName = s.name;
       s.name = name;
-      if (data.workbooks[oldName]) {
-        data.workbooks[name] = data.workbooks[oldName];
-        delete data.workbooks[oldName];
-      }
+      if (data.workbooks[oldName]) { data.workbooks[name] = data.workbooks[oldName]; delete data.workbooks[oldName]; }
       (data.records || []).forEach(r => { if (r.subject === oldName) r.subject = name; });
       (data.tasks || []).forEach(t => { if (t.subject === oldName) t.subject = name; });
       (data.projects || []).forEach(p => { (p.items || []).forEach(it => { if (it.subject === oldName) it.subject = name; }); });
@@ -1002,7 +1033,7 @@
     function getScheduleTypeMeta(key) { const f = (data.scheduleTypes || []).find(t => t.key === key); return f ? { ...f, ...(colorThemes[f.color] || colorThemes.emerald) } : { key: 'other', label: 'その他', ...colorThemes.emerald }; }
     function renderScheduleTypeSelects() {
       const html = (data.scheduleTypes || []).map(t => `<option value="${escapeHtml(t.key)}">${escapeHtml(t.label)}</option>`).join('');
-      document.querySelectorAll('.sch-type-select').forEach(sel => { const prev = sel.value; sel.innerHTML = html; if (prev) sel.value = prev; });
+      document.querySelectorAll('.sch-type-select').forEach(sel => { const prev = sel.value; sel.innerHTML = html; if (prev && (data.scheduleTypes || []).some(t => t.key === prev)) sel.value = prev; });
       document.getElementById('sch-type-badges').innerHTML = (data.scheduleTypes || []).map(t => { const th = colorThemes[t.color] || colorThemes.emerald; return `<span class="inline-flex items-center gap-1 border rounded-full px-3 py-0.5 text-xs font-medium ${th.style}">${escapeHtml(t.label)}<button type="button" onclick="deleteScheduleType('${escapeAttr(t.key)}')" class="ml-1 font-bold">×</button></span>`; }).join('');
     }
     window.deleteScheduleType = (key) => { if (data.scheduleTypes.length <= 1) return; data.scheduleTypes = data.scheduleTypes.filter(x => x.key !== key); save(); renderScheduleTypeSelects(); renderCalendar(); };
@@ -1017,12 +1048,45 @@
     schViewDateInput.addEventListener('change', (e) => e.target.value && setSelectedScheduleDate(e.target.value));
     document.getElementById('cal-prev-month').addEventListener('click', () => { calendarMonthDate = new Date(calendarMonthDate.getFullYear(), calendarMonthDate.getMonth() - 1, 1); renderCalendar(); });
     document.getElementById('cal-next-month').addEventListener('click', () => { calendarMonthDate = new Date(calendarMonthDate.getFullYear(), calendarMonthDate.getMonth() + 1, 1); renderCalendar(); });
+
+    window.openEditScheduleModal = (id) => {
+      const s = (data.schedules || []).find(x => x.id === id);
+      if (!s) return;
+      editingScheduleId = id;
+      renderScheduleTypeSelects();
+      document.getElementById('edit-sch-date').value = s.date || todayYMD;
+      document.getElementById('edit-sch-start').value = s.start || '16:00';
+      document.getElementById('edit-sch-end').value = s.end || '18:00';
+      document.getElementById('edit-sch-type').value = s.type || (data.scheduleTypes[0]?.key || 'club');
+      document.getElementById('edit-sch-title').value = s.title || '';
+      openModal('edit-schedule-modal');
+    };
+    document.getElementById('cancel-edit-schedule').addEventListener('click', () => { editingScheduleId = null; closeModal('edit-schedule-modal'); });
+    document.getElementById('edit-schedule-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const s = (data.schedules || []).find(x => x.id === editingScheduleId);
+      if (!s) return;
+      const typeKey = document.getElementById('edit-sch-type').value;
+      s.date = document.getElementById('edit-sch-date').value;
+      s.start = document.getElementById('edit-sch-start').value;
+      s.end = document.getElementById('edit-sch-end').value;
+      s.type = typeKey;
+      s.title = document.getElementById('edit-sch-title').value.trim() || getScheduleTypeMeta(typeKey).label;
+      selectedScheduleDate = s.date;
+      schViewDateInput.value = s.date;
+      const d = new Date(s.date + 'T00:00:00');
+      calendarMonthDate = new Date(d.getFullYear(), d.getMonth(), 1);
+      editingScheduleId = null;
+      save(); renderSchedules(); renderCalendar(); closeModal('edit-schedule-modal');
+      showToast('予定を更新しました');
+    });
+
     function renderSchedules() {
       document.getElementById('today-date-label').textContent = todayYMD;
       const todaySch = (data.schedules || []).filter(s => (s.date || todayYMD) === todayYMD).sort((a, b) => a.start.localeCompare(b.start));
-      document.getElementById('today-schedule-list').innerHTML = todaySch.length ? todaySch.map(s => { const m = getScheduleTypeMeta(s.type); return `<div class="inline-flex items-center gap-2 border rounded-xl px-3.5 py-1.5 text-sm font-medium ${m.style}"><span>${escapeHtml(s.start)}〜${escapeHtml(s.end)}</span><span>${escapeHtml(m.label)}</span><span>${escapeHtml(s.title)}</span></div>`; }).join('') : '<span class="text-sm text-slate-400">今日の予定はありません</span>';
+      document.getElementById('today-schedule-list').innerHTML = todaySch.length ? todaySch.map(s => { const m = getScheduleTypeMeta(s.type); return `<div class="inline-flex items-center gap-2 border rounded-xl px-3.5 py-1.5 text-sm font-medium ${m.style}"><span>${escapeHtml(s.start)}〜${escapeHtml(s.end)}</span><span>${escapeHtml(m.label)}</span><span>${escapeHtml(s.title)}</span><button type="button" onclick="openEditScheduleModal(${s.id})" class="ml-1 underline text-xs font-bold">編集</button></div>`; }).join('') : '<span class="text-sm text-slate-400">今日の予定はありません</span>';
       const selSch = (data.schedules || []).filter(s => (s.date || todayYMD) === selectedScheduleDate).sort((a, b) => a.start.localeCompare(b.start));
-      document.getElementById('schedule-list').innerHTML = selSch.length ? selSch.map(s => { const m = getScheduleTypeMeta(s.type); return `<div class="inline-flex items-center gap-2 border rounded-xl px-3.5 py-1.5 text-sm font-medium ${m.style}"><span>${escapeHtml(s.start)}〜${escapeHtml(s.end)}</span><span>${escapeHtml(s.title)}</span><button onclick="deleteSchedule(${s.id})" class="ml-1">×</button></div>`; }).join('') : '<span class="text-sm text-slate-400">予定なし</span>';
+      document.getElementById('schedule-list').innerHTML = selSch.length ? selSch.map(s => { const m = getScheduleTypeMeta(s.type); return `<div class="inline-flex items-center gap-2 border rounded-xl px-3.5 py-1.5 text-sm font-medium ${m.style}"><span>${escapeHtml(s.start)}〜${escapeHtml(s.end)}</span><span>${escapeHtml(s.title)}</span><button type="button" onclick="openEditScheduleModal(${s.id})" class="ml-1 underline text-xs font-bold">編集</button><button type="button" onclick="deleteSchedule(${s.id})" class="ml-0.5 font-bold">×</button></div>`; }).join('') : '<span class="text-sm text-slate-400">予定なし</span>';
       const selTasks = (data.tasks || []).filter(t => (t.dueDate || todayYMD) === selectedScheduleDate);
       document.getElementById('selected-date-tasks').innerHTML = selTasks.length ? selTasks.map(t => `<div class="flex items-center justify-between border border-slate-200 rounded-xl px-3.5 py-2 text-sm bg-white"><span class="${t.status === 'done' ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">[${escapeHtml(t.subject)}] ${escapeHtml(t.title)}</span><span class="text-xs text-slate-500">${t.status === 'done' ? '完了' : t.status === 'doing' ? '進行中' : '未着手'}</span></div>`).join('') : '<span class="text-sm text-slate-400">この日の宿題はありません</span>';
     }
@@ -1084,16 +1148,13 @@
         });
       }
     }
-    function cycleWorkbookPageProgress(subject, workbookName, page, { logRecord = false, sourceLabel = '進捗マスから連動' } = {}) {
+    function cycleWorkbookPageProgress(subject, workbookName, page) {
       const wb = (data.workbooks[subject] || []).find(w => w.name === workbookName); if (!wb) return;
       wb.progress = wb.progress || {}; wb.counts = wb.counts || {};
       const key = String(page), prev = wb.progress[key] || '', next = cycle[(cycle.indexOf(prev) + 1) % cycle.length];
       if (next) {
         wb.progress[key] = next;
         if (prev === '') wb.counts[key] = (Number(wb.counts[key]) || 0) + 1;
-        if (logRecord) {
-          data.records.unshift({ id: Date.now() + Math.random(), date: new Date().toLocaleDateString('ja-JP'), subject, workbook: workbookName, pages: key, rating: next, minutes: 10, memo: sourceLabel });
-        }
       } else {
         delete wb.progress[key];
       }
@@ -1103,14 +1164,14 @@
     function openCompleteModal(ctx) {
       pendingCompleteContext = ctx;
       const wb = (data.workbooks[ctx.payload.subject] || []).find(w => w.name === ctx.payload.workbook);
-      const isWorkbookCell = ctx.source === 'workbook-page';
-      document.getElementById('comp-modal-title').textContent = isWorkbookCell ? 'このマスの学習を記録・進捗に反映しますか？' : 'おつかれさま！学習記録・進捗に反映しますか？';
+      const isPageCell = ctx.source === 'workbook-page' || ctx.source === 'project-mini-page';
+      document.getElementById('comp-modal-title').textContent = isPageCell ? 'このマスの学習を記録・進捗に反映しますか？' : 'おつかれさま！学習記録・進捗に反映しますか？';
       document.getElementById('comp-task-label').textContent = `${ctx.payload.subject} / ${ctx.payload.workbook} ${formatUnitLabel(wb, ctx.payload.pages)}`;
-      const currentRating = isWorkbookCell ? (wb?.progress?.[String(ctx.payload.pages)] || 'great') : 'great';
+      const currentRating = isPageCell ? (wb?.progress?.[String(ctx.payload.pages)] || 'great') : 'great';
       document.getElementById('comp-rating').value = currentRating === '' ? 'great' : currentRating;
-      document.getElementById('comp-minutes').value = isWorkbookCell ? 15 : 20;
+      document.getElementById('comp-minutes').value = isPageCell ? 15 : 20;
       document.getElementById('comp-memo').value = '';
-      document.getElementById('cancel-complete-record').textContent = isWorkbookCell ? 'キャンセル' : 'キャンセル（戻す）';
+      document.getElementById('cancel-complete-record').textContent = ctx.source === 'task' ? 'キャンセル（戻す）' : 'キャンセル';
       const pages = parsePages(ctx.payload.pages), box = document.getElementById('comp-per-page-box'), list = document.getElementById('comp-per-page-list');
       if (pages.length > 1) {
         box.classList.remove('hidden');
@@ -1129,9 +1190,9 @@
       closeModal('complete-record-modal');
     });
     document.getElementById('skip-complete-record').addEventListener('click', () => {
-      if (pendingCompleteContext?.source === 'workbook-page') {
+      if (pendingCompleteContext && (pendingCompleteContext.source === 'workbook-page' || pendingCompleteContext.source === 'project-mini-page')) {
         const { subject, workbook, pages } = pendingCompleteContext.payload;
-        cycleWorkbookPageProgress(subject, workbook, pages, { logRecord: false });
+        cycleWorkbookPageProgress(subject, workbook, pages);
       }
       pendingCompleteContext = null;
       closeModal('complete-record-modal');
@@ -1254,8 +1315,7 @@
     window.deleteProjectItem = (id) => { const p = data.projects[currentProjectIdx]; if (!p) return; p.items = p.items.filter(x => x.id !== id); save(); renderProjects(); };
     window.toggleProjectMiniPage = (subject, workbookName, page) => {
       if (resetMode) return openResetModalForWorkbook(subject, workbookName, page);
-      const logRecord = Boolean(document.getElementById('proj-log-records-toggle')?.checked);
-      cycleWorkbookPageProgress(subject, workbookName, page, { logRecord, sourceLabel: 'テスト・課題から連動' });
+      openCompleteModal({ source: 'project-mini-page', payload: { subject, workbook: workbookName, pages: String(page) } });
     };
     function getProjectItemStats(it) {
       if (!it.workbook || !it.pages) return { done: it.done ? 1 : 0, total: 1, pages: [] };
