@@ -542,9 +542,12 @@
     <!-- タブ1: 今日 -->
     <section id="tab-today" class="space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="font-bold text-base text-slate-800">今日の予定（<span id="today-date-label"></span>）</h2>
-          <button type="button" id="jump-to-calendar-btn" class="text-sm text-emerald-700 hover:underline font-medium">カレンダーで別日を見る →</button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="today-add-sch-btn" class="text-sm px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-600 text-white font-medium">＋ 予定追加</button>
+            <button type="button" id="today-next-day-btn" class="text-sm px-3 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium">次の日へ →</button>
+          </div>
         </div>
         <div id="today-schedule-list" class="flex flex-wrap gap-2"></div>
       </div>
@@ -615,7 +618,7 @@
             <button type="button" id="sch-next-day" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 font-bold">▶</button>
           </div>
           <div class="flex items-center gap-2 text-sm">
-            <button type="button" id="cal-bulk-hw-btn" class="px-3.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 font-bold">1か月分まとめ登録</button>
+            <button type="button" id="cal-bulk-hw-btn" class="px-3.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 font-bold">まとめて登録</button>
             <button type="button" id="cal-add-sch-btn" class="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white font-medium">＋ 予定追加</button>
           </div>
         </div>
@@ -938,7 +941,13 @@
       if (target === 'data') { renderProgress(); renderRecords(); }
     }
     document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchMainTab(b.dataset.tab)));
-    document.getElementById('jump-to-calendar-btn').addEventListener('click', () => switchMainTab('calendar'));
+    document.getElementById('today-add-sch-btn').addEventListener('click', () => { selectedScheduleDate = todayYMD; openScheduleEditorModal(); });
+    document.getElementById('today-next-day-btn').addEventListener('click', () => {
+      const d = new Date(todayYMD + 'T00:00:00');
+      d.setDate(d.getDate() + 1);
+      setSelectedScheduleDate(formatDateYMD(d));
+      switchMainTab('calendar');
+    });
     document.getElementById('today-project-bar').addEventListener('click', () => switchMainTab('events'));
 
     document.querySelectorAll('.subtab-btn').forEach(b => b.addEventListener('click', () => {
@@ -1095,11 +1104,14 @@
       const y = calendarMonthDate.getFullYear(), m = calendarMonthDate.getMonth(); document.getElementById('calendar-month-label').textContent = `${y}年${m + 1}月`;
       const firstDay = new Date(y, m, 1).getDay(), lastDate = new Date(y, m + 1, 0).getDate(), schMap = {}, taskMap = {};
       (data.schedules || []).forEach(s => { const k = s.date || todayYMD; (schMap[k] = schMap[k] || []).push(s); });
+      Object.values(schMap).forEach(arr => arr.sort((a, b) => (a.start || '').localeCompare(b.start || '')));
       (data.tasks || []).forEach(t => { const k = t.dueDate || todayYMD; (taskMap[k] = taskMap[k] || []).push(t); });
-      const cells = []; for (let i = 0; i < firstDay; i++) cells.push('<div class="h-20 rounded-lg bg-slate-50/60"></div>');
+      const cells = []; for (let i = 0; i < firstDay; i++) cells.push('<div class="min-h-[5.5rem] rounded-lg bg-slate-50/60"></div>');
       for (let day = 1; day <= lastDate; day++) {
         const ymd = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`, sc = schMap[ymd] || [], tk = taskMap[ymd] || [], isSel = ymd === selectedScheduleDate, isToday = ymd === todayYMD;
-        cells.push(`<button type="button" onclick="setSelectedScheduleDate('${ymd}')" class="h-20 rounded-lg border p-1.5 text-left flex flex-col justify-between ${isSel ? 'border-emerald-500 bg-emerald-50/60 ring-1 ring-emerald-500' : 'border-slate-200 bg-white hover:bg-slate-50'}"><div class="flex items-center justify-between"><span class="font-bold ${isToday ? 'text-emerald-600' : 'text-slate-700'}">${day}</span>${tk.length ? `<span class="text-xs bg-emerald-100 text-emerald-700 font-bold px-1.5 rounded">宿${tk.length}</span>` : ''}</div><div class="text-xs text-slate-600 truncate">${sc[0] ? `・${escapeHtml(sc[0].title)}` : ''}</div></button>`);
+        const schLines = sc.slice(0, 2).map(s => { const meta = getScheduleTypeMeta(s.type); return `<div class="flex items-center gap-1 text-[11px] leading-tight text-slate-700 truncate"><span class="w-1.5 h-1.5 rounded-full shrink-0 ${meta.dot}"></span><span class="truncate">${escapeHtml(s.title)}</span></div>`; }).join('');
+        const extraLine = sc.length > 2 ? `<div class="text-[10px] leading-tight text-slate-400 font-medium">+${sc.length - 2}件</div>` : '';
+        cells.push(`<button type="button" onclick="setSelectedScheduleDate('${ymd}')" class="min-h-[5.5rem] rounded-lg border p-1.5 text-left flex flex-col justify-between gap-1 ${isSel ? 'border-emerald-500 bg-emerald-50/60 ring-1 ring-emerald-500' : 'border-slate-200 bg-white hover:bg-slate-50'}"><div class="flex items-center justify-between"><span class="font-bold ${isToday ? 'text-emerald-600' : 'text-slate-700'}">${day}</span>${tk.length ? `<span class="text-xs bg-emerald-100 text-emerald-700 font-bold px-1.5 rounded">宿${tk.length}</span>` : ''}</div><div class="space-y-0.5 min-w-0">${schLines}${extraLine}</div></button>`);
       }
       document.getElementById('calendar-grid').innerHTML = cells.join('');
     }
