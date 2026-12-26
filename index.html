@@ -237,7 +237,7 @@
     <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="font-bold text-slate-800 text-lg">タスク・宿題を追加</h2>
+          <h2 class="font-bold text-slate-800 text-lg">宿題・タスクを追加</h2>
           <p class="text-sm text-slate-500 mt-0.5">対象日: <span id="task-modal-date" class="font-bold text-slate-700"></span></p>
         </div>
         <button type="button" id="close-task-modal" class="px-3 py-1.5 text-sm rounded-lg border border-slate-200 text-slate-600">閉じる</button>
@@ -355,7 +355,7 @@
     <div class="bg-white rounded-2xl border border-slate-200 max-w-xl w-full p-5 shadow-xl space-y-5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="font-bold text-slate-800 text-lg">スケジュール登録・種別管理</h2>
+          <h2 class="font-bold text-slate-800 text-lg">予定登録・種別管理</h2>
           <p class="text-sm text-slate-500 mt-0.5">対象日: <span id="editor-date-label" class="font-bold text-slate-700"></span></p>
         </div>
         <button type="button" id="close-schedule-editor" class="px-3 py-1.5 text-sm rounded-lg border border-slate-200 text-slate-600">閉じる</button>
@@ -372,14 +372,14 @@
         </div>
         <div id="sch-type-badges" class="flex flex-wrap gap-1.5 pt-1"></div>
       </div>
-      <form id="schedule-form" class="space-y-2.5 border border-slate-200 rounded-xl p-3.5 text-sm">
-        <p class="font-bold text-slate-700">この日に1件追加（内容は任意・空欄なら種別名）</p>
+      <form id="schedule-form" class="space-y-2.5 border border-sky-200 bg-sky-50/30 rounded-xl p-3.5 text-sm">
+        <p class="font-bold text-sky-900">この日に1件追加（内容は任意・空欄なら種別名）</p>
         <div class="flex flex-wrap items-center gap-2">
-          <input type="time" id="sch-start" required class="border border-slate-200 rounded-lg px-2.5 py-1.5" value="16:00" />
+          <input type="time" id="sch-start" required class="border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white" value="16:00" />
           <span>〜</span>
-          <input type="time" id="sch-end" required class="border border-slate-200 rounded-lg px-2.5 py-1.5" value="18:00" />
+          <input type="time" id="sch-end" required class="border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white" value="18:00" />
           <select id="sch-type" class="sch-type-select border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white"></select>
-          <input type="text" id="sch-title" placeholder="内容（任意・例: バスケ部）" class="flex-1 min-w-[150px] border border-slate-200 rounded-lg px-3 py-1.5" />
+          <input type="text" id="sch-title" placeholder="内容（任意・例: バスケ部）" class="flex-1 min-w-[150px] border border-slate-200 rounded-lg px-3 py-1.5 bg-white" />
           <button type="submit" class="bg-sky-500 hover:bg-sky-600 text-white font-medium px-4 py-1.5 rounded-lg">追加</button>
         </div>
       </form>
@@ -543,8 +543,9 @@
     <section id="tab-today" class="space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="font-bold text-base text-slate-800">今日の予定（<span id="today-date-label"></span>）</h2>
+          <h2 id="today-schedule-heading" class="font-bold text-base text-slate-800">今日の予定</h2>
           <div class="flex items-center gap-2">
+            <button type="button" id="today-reset-day-btn" class="hidden text-sm px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">今日に戻る</button>
             <button type="button" id="today-add-sch-btn" class="text-sm px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-600 text-white font-medium">＋ 予定追加</button>
             <button type="button" id="today-next-day-btn" class="text-sm px-3 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium">次の日へ →</button>
           </div>
@@ -619,7 +620,7 @@
           </div>
           <div class="flex items-center gap-2 text-sm">
             <button type="button" id="cal-bulk-hw-btn" class="px-3.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 font-bold">まとめて登録</button>
-            <button type="button" id="cal-add-sch-btn" class="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white font-medium">＋ 予定追加</button>
+            <button type="button" id="cal-manage-types-btn" class="px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium">種別管理</button>
           </div>
         </div>
 
@@ -638,14 +639,17 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
-          <div class="space-y-2">
-            <h4 class="font-bold text-sm text-slate-700">選択日の予定（タップで編集）</h4>
+          <div class="border border-sky-200 bg-sky-50/40 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-bold text-sm text-sky-900">予定の入力・一覧（タップで編集）</h4>
+              <button type="button" id="cal-add-sch-btn" class="text-xs px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white font-bold shrink-0">＋ 予定を追加</button>
+            </div>
             <div id="schedule-list" class="flex flex-wrap gap-2"></div>
           </div>
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <h4 class="font-bold text-sm text-slate-700">選択日の宿題・タスク</h4>
-              <button type="button" id="cal-add-task-btn" class="text-sm text-emerald-700 hover:underline font-medium">＋ この日に追加</button>
+          <div class="border border-emerald-200 bg-emerald-50/40 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-bold text-sm text-emerald-900">宿題・タスクの入力・一覧</h4>
+              <button type="button" id="cal-add-task-btn" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold shrink-0">＋ 宿題・タスクを追加</button>
             </div>
             <div id="selected-date-tasks" class="space-y-1.5"></div>
           </div>
@@ -829,7 +833,7 @@
     let currentWorkbookIdx = 0, currentProjectIdx = 0, resetMode = false;
     let pendingResetTarget = null, pendingCompleteContext = null;
     let editingCountdownId = null, editingRecordId = null, editingScheduleId = null;
-    let selectedScheduleDate = todayYMD, calendarMonthDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), 1), saveTimer = null;
+    let todayScheduleDate = todayYMD, selectedScheduleDate = todayYMD, calendarMonthDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), 1), saveTimer = null;
 
     function structuredCloneSafe(obj) { return JSON.parse(JSON.stringify(obj)); }
     function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
@@ -941,12 +945,18 @@
       if (target === 'data') { renderProgress(); renderRecords(); }
     }
     document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchMainTab(b.dataset.tab)));
-    document.getElementById('today-add-sch-btn').addEventListener('click', () => { selectedScheduleDate = todayYMD; openScheduleEditorModal(); });
+    document.getElementById('today-add-sch-btn').addEventListener('click', () => { selectedScheduleDate = todayScheduleDate; openScheduleEditorModal(); });
     document.getElementById('today-next-day-btn').addEventListener('click', () => {
-      const d = new Date(todayYMD + 'T00:00:00');
+      const d = new Date(todayScheduleDate + 'T00:00:00');
       d.setDate(d.getDate() + 1);
-      setSelectedScheduleDate(formatDateYMD(d));
-      switchMainTab('calendar');
+      todayScheduleDate = formatDateYMD(d);
+      selectedScheduleDate = todayScheduleDate;
+      renderSchedules();
+    });
+    document.getElementById('today-reset-day-btn').addEventListener('click', () => {
+      todayScheduleDate = todayYMD;
+      selectedScheduleDate = todayYMD;
+      renderSchedules();
     });
     document.getElementById('today-project-bar').addEventListener('click', () => switchMainTab('events'));
 
@@ -986,6 +996,7 @@
     document.getElementById('cancel-bulk-homework-modal').addEventListener('click', () => closeModal('bulk-homework-modal'));
     document.getElementById('menu-open-schedule-editor').addEventListener('click', openScheduleEditorModal);
     document.getElementById('cal-add-sch-btn').addEventListener('click', openScheduleEditorModal);
+    document.getElementById('cal-manage-types-btn').addEventListener('click', openScheduleEditorModal);
     document.getElementById('close-schedule-editor').addEventListener('click', () => closeModal('schedule-editor-modal'));
 
     document.getElementById('open-room-modal').addEventListener('click', () => { document.getElementById('room-id-input').value = currentRoom?.roomId || ''; openModal('room-modal'); });
@@ -1091,9 +1102,11 @@
     });
 
     function renderSchedules() {
-      document.getElementById('today-date-label').textContent = todayYMD;
-      const todaySch = (data.schedules || []).filter(s => (s.date || todayYMD) === todayYMD).sort((a, b) => a.start.localeCompare(b.start));
-      document.getElementById('today-schedule-list').innerHTML = todaySch.length ? todaySch.map(s => { const m = getScheduleTypeMeta(s.type); return `<div class="inline-flex items-center gap-2 border rounded-xl px-3.5 py-1.5 text-sm font-medium ${m.style}"><span>${escapeHtml(s.start)}〜${escapeHtml(s.end)}</span><span>${escapeHtml(m.label)}</span><span>${escapeHtml(s.title)}</span><button type="button" onclick="openEditScheduleModal(${s.id})" class="ml-1 underline text-xs font-bold">編集</button></div>`; }).join('') : '<span class="text-sm text-slate-400">今日の予定はありません</span>';
+      const isTodayView = todayScheduleDate === todayYMD;
+      document.getElementById('today-schedule-heading').textContent = isTodayView ? '今日の予定' : `${todayScheduleDate}の予定`;
+      document.getElementById('today-reset-day-btn').classList.toggle('hidden', isTodayView);
+      const targetSch = (data.schedules || []).filter(s => (s.date || todayYMD) === todayScheduleDate).sort((a, b) => a.start.localeCompare(b.start));
+      document.getElementById('today-schedule-list').innerHTML = targetSch.length ? targetSch.map(s => { const m = getScheduleTypeMeta(s.type); return `<div class="inline-flex items-center gap-2 border rounded-xl px-3.5 py-1.5 text-sm font-medium ${m.style}"><span>${escapeHtml(s.start)}〜${escapeHtml(s.end)}</span><span>${escapeHtml(m.label)}</span><span>${escapeHtml(s.title)}</span><button type="button" onclick="openEditScheduleModal(${s.id})" class="ml-1 underline text-xs font-bold">編集</button></div>`; }).join('') : `<span class="text-sm text-slate-400">${isTodayView ? '今日の予定はありません' : `${todayScheduleDate}の予定はありません`}</span>`;
       const selSch = (data.schedules || []).filter(s => (s.date || todayYMD) === selectedScheduleDate).sort((a, b) => a.start.localeCompare(b.start));
       document.getElementById('schedule-list').innerHTML = selSch.length ? selSch.map(s => { const m = getScheduleTypeMeta(s.type); return `<div class="inline-flex items-center gap-2 border rounded-xl px-3.5 py-1.5 text-sm font-medium ${m.style}"><span>${escapeHtml(s.start)}〜${escapeHtml(s.end)}</span><span>${escapeHtml(s.title)}</span><button type="button" onclick="openEditScheduleModal(${s.id})" class="ml-1 underline text-xs font-bold">編集</button><button type="button" onclick="deleteSchedule(${s.id})" class="ml-0.5 font-bold">×</button></div>`; }).join('') : '<span class="text-sm text-slate-400">予定なし</span>';
       const selTasks = (data.tasks || []).filter(t => (t.dueDate || todayYMD) === selectedScheduleDate);
