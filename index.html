@@ -33,6 +33,22 @@
           <h1 class="font-bold text-base sm:text-lg leading-tight text-slate-800 truncate">スタディログ</h1>
           <p class="text-[11px] sm:text-xs text-slate-500 hidden sm:block">学習予定＆ワーク管理</p>
         </div>
+
+        <!-- アカウント切替メニュー -->
+        <div class="relative ml-1">
+          <button type="button" id="profile-menu-btn" class="text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100/70 text-emerald-900 font-bold flex items-center gap-1.5 whitespace-nowrap">
+            <span id="active-profile-label">1人目</span>
+            <span class="text-[10px] opacity-75">▼</span>
+          </button>
+          <div id="profile-menu" class="hidden absolute left-0 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-2xl shadow-xl p-1.5 z-30 text-sm space-y-1">
+            <div class="px-3 py-1.5 text-[11px] font-bold text-slate-400">アカウント切替</div>
+            <div id="profile-switch-list" class="space-y-0.5 max-h-48 overflow-y-auto"></div>
+            <div class="border-t border-slate-100 pt-1 space-y-0.5">
+              <button type="button" id="menu-open-add-profile" class="w-full text-left px-3 py-2 rounded-xl hover:bg-emerald-50 font-medium text-emerald-700">＋ アカウントを追加</button>
+              <button type="button" id="menu-open-manage-profiles" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 font-medium text-slate-700">アカウント管理・削除</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-between sm:justify-end">
@@ -67,6 +83,7 @@
                 <span class="text-slate-500">同期状態</span>
                 <span id="sync-status" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium text-xs">未接続</span>
               </div>
+              <button type="button" id="open-profile-modal-from-settings" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 font-medium text-slate-700">アカウント管理・追加・削除</button>
               <button type="button" id="open-room-modal" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 font-medium text-slate-700">ルーム接続・合言葉設定</button>
               <button type="button" id="open-subject-modal" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 font-medium text-slate-700">教科・カテゴリー編集・順番変更</button>
               <button type="button" id="open-countdown-modal" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 font-medium text-slate-700">カウントダウン追加・修正</button>
@@ -106,6 +123,55 @@
       </div>
     </div>
   </header>
+
+  <!-- アカウント管理・追加・削除モーダル -->
+  <div id="profile-modal" class="fixed inset-0 z-40 bg-slate-900/40 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-4 sm:p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="font-bold text-slate-800 text-base sm:text-lg">アカウント管理（切替・追加・削除）</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">同じルーム内で兄弟・姉妹などの学習データを分けて管理できます。</p>
+        </div>
+        <button type="button" id="close-profile-modal" class="px-3 py-1.5 text-sm rounded-lg border border-slate-200 text-slate-600 shrink-0">閉じる</button>
+      </div>
+
+      <form id="add-profile-form" class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-3 space-y-2.5 text-sm">
+        <p class="font-bold text-emerald-900">新しいアカウントを追加</p>
+        <div class="flex flex-wrap gap-2">
+          <input type="text" id="new-profile-name" placeholder="例: 2人目 / 次男 / 妹" required class="flex-1 min-w-[160px] border border-slate-200 rounded-lg px-3 py-1.5 bg-white" />
+          <select id="new-profile-copy-mode" class="border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-slate-700">
+            <option value="blank">初期データで作成</option>
+            <option value="copy_master">教科・ワーク枠だけコピー</option>
+          </select>
+          <button type="submit" class="bg-emerald-500 hover:bg-emerald-600 text-white font-medium px-4 py-1.5 rounded-lg">＋ 追加</button>
+        </div>
+      </form>
+
+      <div id="profile-manage-list" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- アカウント削除確認モーダル -->
+  <div id="delete-profile-modal" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-rose-200 max-w-md w-full p-5 shadow-xl space-y-4">
+      <div>
+        <h2 class="font-bold text-rose-700 text-lg">アカウントを削除しますか？</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          「<span id="delete-profile-target-name" class="font-bold text-slate-900"></span>」の予定・宿題・ワーク進捗・学習記録がすべて削除されます。
+        </p>
+      </div>
+      <form id="delete-profile-form" class="space-y-3 text-sm">
+        <div>
+          <label class="block font-medium text-slate-700 mb-1">確認のためアカウント名を入力してください</label>
+          <input type="text" id="delete-profile-confirm-input" required placeholder="アカウント名を入力" class="w-full border border-slate-200 rounded-lg px-3 py-2" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="cancel-delete-profile" class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600">キャンセル</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-medium">完全に削除する</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- ハビットトラッカー表示モーダル -->
   <div id="habit-tracker-modal" class="fixed inset-0 z-40 bg-slate-900/40 hidden items-center justify-center p-3 sm:p-4">
@@ -647,9 +713,8 @@
       </div>
     </div>
 
-    <!-- タブ1: 今日（生活習慣チェック・テスト・課題統合） -->
+    <!-- タブ1: 今日 -->
     <section id="tab-today" class="space-y-4 sm:space-y-5">
-      <!-- 毎日の生活チェック（トップ画面） -->
       <div id="today-habits-section" class="bg-white rounded-2xl border border-teal-200/80 p-3.5 sm:p-4 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
@@ -712,7 +777,6 @@
         </div>
       </div>
 
-      <!-- 統合セクション: テスト・課題管理（期限が近い順に表示） -->
       <div id="today-projects-anchor"></div>
       <div id="today-projects-section" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -725,7 +789,6 @@
           </div>
           <button type="button" id="today-projects-toggle-btn" class="text-xs px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium">非表示にする</button>
         </div>
-
         <div class="flex flex-wrap gap-2 border-b border-slate-100 pb-3" id="project-tabs"></div>
         <div id="project-detail" class="space-y-4"></div>
       </div>
@@ -766,7 +829,6 @@
           <p class="sm:hidden text-[11px] text-slate-400">※ 日付をタップすると、下に予定と宿題が大きく表示されます。</p>
         </div>
 
-        <!-- 選択した日の予定・宿題（スマホで大きく表示） -->
         <div id="calendar-selected-detail" class="pt-3 border-t border-slate-100 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 id="selected-date-heading" class="font-bold text-base sm:text-lg text-slate-800">2026-12-26 の予定・宿題</h3>
@@ -775,7 +837,6 @@
               <button type="button" id="cal-add-task-btn" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold shrink-0">＋ 宿題・タスク</button>
             </div>
           </div>
-
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             <div class="border border-sky-200 bg-sky-50/40 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
               <h4 class="font-bold text-sm sm:text-base text-sky-900">予定一覧（タップで編集）</h4>
@@ -808,7 +869,6 @@
           </div>
           <button type="button" id="toggle-reset-mode" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold text-slate-700">回数リセットモード: OFF</button>
         </div>
-
         <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3.5 sm:px-4 py-3">
           <div class="flex items-center gap-2 w-full sm:w-auto">
             <label for="prog-subject" class="text-xs sm:text-sm font-bold text-slate-700 shrink-0">教科を選択:</label>
@@ -816,7 +876,6 @@
           </div>
           <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" id="workbook-tabs"></div>
         </div>
-
         <form id="add-workbook-form" class="flex flex-wrap items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200/80 text-xs sm:text-sm">
           <span class="font-bold text-slate-600 w-full sm:w-auto">＋ 新しいワークを追加：</span>
           <input type="text" id="new-wb-name" placeholder="例: 記述プリント" required class="border border-slate-200 rounded-lg px-3 py-1.5 bg-white flex-1 min-w-[140px] sm:w-44" />
@@ -830,7 +889,6 @@
           </select>
           <button type="submit" class="bg-sky-500 hover:bg-sky-600 text-white font-medium px-4 py-1.5 rounded-lg">追加</button>
         </form>
-
         <div class="flex flex-wrap items-center justify-between gap-3 bg-emerald-50/50 border border-emerald-100 rounded-xl px-3.5 sm:px-4 py-3 text-xs sm:text-sm">
           <div class="flex flex-wrap items-center gap-2">
             <span class="font-bold text-slate-800 text-sm sm:text-base" id="prog-current-wb-title">国語：漢字のワーク</span>
@@ -844,7 +902,6 @@
             <button type="button" id="prog-delete-wb" class="text-rose-500 font-medium px-2 py-1">削除</button>
           </div>
         </div>
-
         <div>
           <div class="flex justify-between text-xs sm:text-sm font-medium text-slate-600 mb-1.5">
             <span id="prog-summary">取り組み済み: 0 / 50</span>
@@ -930,7 +987,45 @@
       round: { unitPrefix: '第', unitSuffix: '回' }, no: { unitPrefix: 'No.', unitSuffix: '' },
       unit: { unitPrefix: 'Unit ', unitSuffix: '' }, question: { unitPrefix: '問', unitSuffix: '' }
     };
-    const defaultData = {
+
+    function createBlankProfileState(copyMasterFrom = null) {
+      const baseSubjects = copyMasterFrom?.subjects?.length ? structuredCloneSafe(copyMasterFrom.subjects) : structuredCloneSafe(defaultSubjects);
+      const baseScheduleTypes = copyMasterFrom?.scheduleTypes?.length ? structuredCloneSafe(copyMasterFrom.scheduleTypes) : structuredCloneSafe(defaultScheduleTypes);
+      const workbooks = {};
+      baseSubjects.forEach(s => {
+        const srcList = copyMasterFrom?.workbooks?.[s.name];
+        if (srcList?.length) {
+          workbooks[s.name] = srcList.map(w => ({
+            name: w.name,
+            totalPages: w.totalPages || 40,
+            unitPrefix: w.unitPrefix ?? 'P.',
+            unitSuffix: w.unitSuffix ?? '',
+            progress: {},
+            counts: {}
+          }));
+        } else {
+          workbooks[s.name] = [{ name: `${s.name}のワーク`, totalPages: 40, unitPrefix: 'P.', unitSuffix: '', progress: {}, counts: {} }];
+        }
+      });
+      return {
+        subjects: baseSubjects,
+        scheduleTypes: baseScheduleTypes,
+        habitsVisible: true,
+        calendarVisible: true,
+        countdownVisible: true,
+        todayProjectsVisible: false,
+        habits: copyMasterFrom?.habits?.length ? structuredCloneSafe(copyMasterFrom.habits) : structuredCloneSafe(defaultHabits),
+        habitLogs: {},
+        countdowns: [],
+        schedules: [],
+        tasks: [],
+        records: [],
+        workbooks,
+        projects: []
+      };
+    }
+
+    const defaultProfileState = {
       subjects: defaultSubjects, scheduleTypes: defaultScheduleTypes,
       habitsVisible: true, calendarVisible: true, countdownVisible: true, todayProjectsVisible: false,
       habits: defaultHabits,
@@ -963,27 +1058,54 @@
       ]
     };
 
+    function structuredCloneSafe(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+    function normalizeRootStore(raw) {
+      if (raw && Array.isArray(raw.profiles) && raw.profiles.length > 0) {
+        const profiles = raw.profiles.map((p, idx) => ({
+          id: p.id || `p_${idx + 1}`,
+          name: String(p.name || `${idx + 1}人目`),
+          state: { ...structuredCloneSafe(defaultProfileState), ...(p.state || {}) }
+        }));
+        const activeId = profiles.some(p => p.id === raw.activeProfileId) ? raw.activeProfileId : profiles[0].id;
+        return { profiles, activeProfileId: activeId };
+      }
+      const migratedState = { ...structuredCloneSafe(defaultProfileState), ...(raw || {}) };
+      return {
+        profiles: [{ id: 'p_1', name: '1人目', state: migratedState }],
+        activeProfileId: 'p_1'
+      };
+    }
+
     const sbClient = (window.supabase && !SUPABASE_URL.includes('YOUR_PROJECT_ID')) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
-    let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || structuredCloneSafe(defaultData);
-    if (!Array.isArray(data.subjects) || !data.subjects.length) data.subjects = structuredCloneSafe(defaultSubjects);
-    if (!Array.isArray(data.scheduleTypes)) data.scheduleTypes = structuredCloneSafe(defaultScheduleTypes);
-    if (!Array.isArray(data.habits)) data.habits = structuredCloneSafe(defaultHabits);
-    if (!data.habitLogs || typeof data.habitLogs !== 'object') data.habitLogs = {};
-    if (typeof data.habitsVisible !== 'boolean') data.habitsVisible = true;
-    if (typeof data.calendarVisible !== 'boolean') data.calendarVisible = true;
-    if (typeof data.countdownVisible !== 'boolean') data.countdownVisible = true;
-    if (typeof data.todayProjectsVisible !== 'boolean') data.todayProjectsVisible = false;
-    if (!Array.isArray(data.countdowns)) data.countdowns = [];
-    if (!Array.isArray(data.projects)) data.projects = [];
+    let store = normalizeRootStore(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'));
+    let data = store.profiles.find(p => p.id === store.activeProfileId).state;
+
+    function ensureActiveDataShape() {
+      if (!Array.isArray(data.subjects) || !data.subjects.length) data.subjects = structuredCloneSafe(defaultSubjects);
+      if (!Array.isArray(data.scheduleTypes)) data.scheduleTypes = structuredCloneSafe(defaultScheduleTypes);
+      if (!Array.isArray(data.habits)) data.habits = structuredCloneSafe(defaultHabits);
+      if (!data.habitLogs || typeof data.habitLogs !== 'object') data.habitLogs = {};
+      if (typeof data.habitsVisible !== 'boolean') data.habitsVisible = true;
+      if (typeof data.calendarVisible !== 'boolean') data.calendarVisible = true;
+      if (typeof data.countdownVisible !== 'boolean') data.countdownVisible = true;
+      if (typeof data.todayProjectsVisible !== 'boolean') data.todayProjectsVisible = false;
+      if (!Array.isArray(data.countdowns)) data.countdowns = [];
+      if (!Array.isArray(data.projects)) data.projects = [];
+      if (!data.workbooks || typeof data.workbooks !== 'object') data.workbooks = {};
+      if (!Array.isArray(data.tasks)) data.tasks = [];
+      if (!Array.isArray(data.records)) data.records = [];
+      if (!Array.isArray(data.schedules)) data.schedules = [];
+    }
+    ensureActiveDataShape();
 
     let currentRoom = JSON.parse(localStorage.getItem(ROOM_STORAGE_KEY) || 'null');
     let currentWorkbookIdx = 0, currentProjectId = null, resetMode = false;
-    let pendingResetTarget = null, pendingCompleteContext = null;
+    let pendingResetTarget = null, pendingCompleteContext = null, pendingDeleteProfileId = null;
     let editingCountdownId = null, editingRecordId = null, editingScheduleId = null;
     let habitRangeDays = 7;
     let todayScheduleDate = todayYMD, selectedScheduleDate = todayYMD, calendarMonthDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), 1), saveTimer = null;
 
-    function structuredCloneSafe(obj) { return JSON.parse(JSON.stringify(obj)); }
     function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
     function escapeAttr(s) { return String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
     function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('hidden'); clearTimeout(window._t); window._t = setTimeout(() => el.classList.add('hidden'), 2500); }
@@ -993,16 +1115,139 @@
       el.className = `px-2.5 py-0.5 rounded-full font-medium text-xs ${map[tone] || map.slate}`; el.textContent = text;
     }
     async function sha256Hex(t) { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2, '0')).join(''); }
-    function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+    function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); }
     function save() {
       saveLocal(); if (!sbClient || !currentRoom) return;
       setSyncStatus('保存中...', 'busy'); clearTimeout(saveTimer);
       saveTimer = setTimeout(async () => {
-        const { error } = await sbClient.from('study_state').upsert({ room_id: currentRoom.roomId, payload: data, updated_at: new Date().toISOString() }, { onConflict: 'room_id' });
+        const { error } = await sbClient.from('study_state').upsert({ room_id: currentRoom.roomId, payload: store, updated_at: new Date().toISOString() }, { onConflict: 'room_id' });
         if (error) setSyncStatus('エラー', 'err'); else setSyncStatus('同期済', 'ok');
       }, 400);
     }
 
+    /* アカウント切替・追加・名前変更・削除 */
+    function getActiveProfile() {
+      return store.profiles.find(p => p.id === store.activeProfileId) || store.profiles[0];
+    }
+    function switchProfile(profileId) {
+      const target = store.profiles.find(p => p.id === profileId);
+      if (!target) return;
+      store.activeProfileId = target.id;
+      data = target.state;
+      ensureActiveDataShape();
+      currentWorkbookIdx = 0;
+      currentProjectId = null;
+      todayScheduleDate = todayYMD;
+      selectedScheduleDate = todayYMD;
+      calendarMonthDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), 1);
+      saveLocal();
+      renderAll();
+      document.getElementById('profile-menu').classList.add('hidden');
+      showToast(`「${target.name}」に切り替えました`);
+    }
+    window.switchProfile = switchProfile;
+
+    function renderProfileUI() {
+      const active = getActiveProfile();
+      document.getElementById('active-profile-label').textContent = active?.name || '1人目';
+      document.getElementById('profile-switch-list').innerHTML = store.profiles.map(p => {
+        const isAct = p.id === store.activeProfileId;
+        return `<button type="button" onclick="switchProfile('${escapeAttr(p.id)}')" class="w-full text-left px-3 py-2 rounded-xl flex items-center justify-between font-medium ${isAct ? 'bg-emerald-50 text-emerald-800 font-bold' : 'hover:bg-slate-50 text-slate-700'}"><span class="truncate">${escapeHtml(p.name)}</span>${isAct ? '<span class="text-xs bg-emerald-600 text-white px-2 py-0.5 rounded-full">使用中</span>' : ''}</button>`;
+      }).join('');
+
+      document.getElementById('profile-manage-list').innerHTML = store.profiles.map(p => {
+        const isAct = p.id === store.activeProfileId;
+        const canDelete = store.profiles.length > 1;
+        return `
+          <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 border border-slate-200 rounded-xl px-3 py-2.5 bg-white text-sm">
+            <div class="flex items-center gap-2 flex-1 min-w-0">
+              <input type="text" value="${escapeHtml(p.name)}" onchange="renameProfile('${escapeAttr(p.id)}', this.value)" class="flex-1 min-w-0 border border-slate-200 rounded-lg px-2.5 py-1 font-bold text-slate-800" />
+              ${isAct ? '<span class="text-xs bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full shrink-0">使用中</span>' : ''}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${!isAct ? `<button type="button" onclick="switchProfile('${escapeAttr(p.id)}');closeModal('profile-modal');" class="px-2.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 font-bold text-xs">切替</button>` : ''}
+              <button type="button" onclick="openDeleteProfileModal('${escapeAttr(p.id)}')" ${!canDelete ? 'disabled title="最後の1人は削除できません"' : ''} class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 font-bold text-xs disabled:opacity-30">削除</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    window.renameProfile = (id, raw) => {
+      const name = String(raw || '').trim();
+      const p = store.profiles.find(x => x.id === id);
+      if (!p || !name) return;
+      p.name = name;
+      save(); renderProfileUI(); showToast('アカウント名を変更しました');
+    };
+    window.openDeleteProfileModal = (id) => {
+      if (store.profiles.length <= 1) { showToast('最後の1人は削除できません'); return; }
+      const p = store.profiles.find(x => x.id === id);
+      if (!p) return;
+      pendingDeleteProfileId = id;
+      document.getElementById('delete-profile-target-name').textContent = p.name;
+      document.getElementById('delete-profile-confirm-input').value = '';
+      openModal('delete-profile-modal');
+    };
+    document.getElementById('cancel-delete-profile').addEventListener('click', () => { pendingDeleteProfileId = null; closeModal('delete-profile-modal'); });
+    document.getElementById('delete-profile-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!pendingDeleteProfileId || store.profiles.length <= 1) return;
+      const target = store.profiles.find(p => p.id === pendingDeleteProfileId);
+      if (!target) return;
+      const typed = document.getElementById('delete-profile-confirm-input').value.trim();
+      if (typed !== target.name) { showToast('アカウント名が一致しません'); return; }
+      store.profiles = store.profiles.filter(p => p.id !== pendingDeleteProfileId);
+      if (store.activeProfileId === pendingDeleteProfileId) {
+        store.activeProfileId = store.profiles[0].id;
+        data = store.profiles[0].state;
+        ensureActiveDataShape();
+      }
+      pendingDeleteProfileId = null;
+      save();
+      closeModal('delete-profile-modal');
+      renderAll();
+      showToast(`「${target.name}」を削除しました`);
+    });
+    document.getElementById('add-profile-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('new-profile-name').value.trim();
+      const mode = document.getElementById('new-profile-copy-mode').value;
+      if (!name) return;
+      const newState = mode === 'copy_master' ? createBlankProfileState(data) : createBlankProfileState(null);
+      const newProfile = { id: 'p_' + Date.now(), name, state: newState };
+      store.profiles.push(newProfile);
+      store.activeProfileId = newProfile.id;
+      data = newProfile.state;
+      ensureActiveDataShape();
+      document.getElementById('new-profile-name').value = '';
+      save();
+      renderAll();
+      showToast(`「${name}」を追加して切り替えました`);
+    });
+
+    function toggleMenu(id) {
+      ['profile-menu', 'register-menu', 'settings-menu'].forEach(m => {
+        const el = document.getElementById(m);
+        if (m === id) el.classList.toggle('hidden');
+        else el.classList.add('hidden');
+      });
+    }
+    document.getElementById('profile-menu-btn').addEventListener('click', (e) => { e.stopPropagation(); toggleMenu('profile-menu'); });
+    document.getElementById('register-menu-btn').addEventListener('click', (e) => { e.stopPropagation(); toggleMenu('register-menu'); });
+    document.getElementById('settings-menu-btn').addEventListener('click', (e) => { e.stopPropagation(); toggleMenu('settings-menu'); });
+    document.addEventListener('click', () => {
+      ['profile-menu', 'register-menu', 'settings-menu'].forEach(m => document.getElementById(m).classList.add('hidden'));
+    });
+
+    const openModal = (id) => { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); };
+    const closeModal = (id) => { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); };
+
+    document.getElementById('menu-open-add-profile').addEventListener('click', () => { renderProfileUI(); openModal('profile-modal'); document.getElementById('new-profile-name').focus(); });
+    document.getElementById('menu-open-manage-profiles').addEventListener('click', () => { renderProfileUI(); openModal('profile-modal'); });
+    document.getElementById('open-profile-modal-from-settings').addEventListener('click', () => { renderProfileUI(); openModal('profile-modal'); });
+    document.getElementById('close-profile-modal').addEventListener('click', () => closeModal('profile-modal'));
+
+    /* 以下、既存ロジック */
     function isHabitDone(ymd, habitId) { return Boolean(data.habitLogs?.[ymd]?.[habitId]); }
     function toggleHabitCheck(ymd, habitId) {
       data.habitLogs = data.habitLogs || {};
@@ -1223,11 +1468,6 @@
     document.getElementById('data-manage-subjects-btn').addEventListener('click', openSubjectModal);
     document.getElementById('close-subject-modal').addEventListener('click', () => closeModal('subject-modal'));
 
-    function toggleMenu(id) { ['register-menu', 'settings-menu'].forEach(m => { const el = document.getElementById(m); if (m === id) el.classList.toggle('hidden'); else el.classList.add('hidden'); }); }
-    document.getElementById('register-menu-btn').addEventListener('click', (e) => { e.stopPropagation(); toggleMenu('register-menu'); });
-    document.getElementById('settings-menu-btn').addEventListener('click', (e) => { e.stopPropagation(); toggleMenu('settings-menu'); });
-    document.addEventListener('click', () => { document.getElementById('register-menu').classList.add('hidden'); document.getElementById('settings-menu').classList.add('hidden'); });
-
     function switchMainTab(target) {
       document.querySelectorAll('.tab-btn').forEach(b => b.className = b.dataset.tab === target ? 'tab-btn flex-1 sm:flex-initial px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-white text-emerald-600 shadow-sm transition whitespace-nowrap' : 'tab-btn flex-1 sm:flex-initial px-2.5 sm:px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition whitespace-nowrap');
       ['today', 'calendar', 'data'].forEach(id => document.getElementById('tab-' + id).classList.toggle('hidden', id !== target));
@@ -1288,9 +1528,6 @@
     document.getElementById('today-projects-toggle-btn').addEventListener('click', () => { data.todayProjectsVisible = false; save(); renderVisibilityControls(); });
     document.getElementById('today-projects-show-btn').addEventListener('click', () => { data.todayProjectsVisible = true; save(); renderVisibilityControls(); renderProjects(); });
 
-    const openModal = (id) => { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); };
-    const closeModal = (id) => { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); };
-
     function openCreateProjectModal() { document.getElementById('proj-due').value = formatDateYMD(new Date(todayDate.getFullYear(), todayDate.getMonth() + 1, 1)); openModal('create-project-modal'); }
     function openTaskModal() { document.getElementById('task-modal-date').textContent = selectedScheduleDate; syncTaskWorkbooks(); openModal('task-modal'); }
     function openBulkHomeworkModal() { syncBulkHomeworkWorkbooks(); updateBulkHomeworkPreview(); openModal('bulk-homework-modal'); }
@@ -1324,11 +1561,11 @@
       e.preventDefault(); if (!sbClient) { showToast('Supabase未設定です'); return; }
       const roomId = document.getElementById('room-id-input').value.trim(), passHash = await sha256Hex(`${roomId}:${document.getElementById('room-pass-input').value}`);
       const { data: rooms } = await sbClient.from('family_rooms').select('room_id, passcode_hash').eq('room_id', roomId).limit(1);
-      if (!rooms || !rooms.length) { await sbClient.from('family_rooms').insert({ room_id: roomId, passcode_hash: passHash }); await sbClient.from('study_state').upsert({ room_id: roomId, payload: data, updated_at: new Date().toISOString() }, { onConflict: 'room_id' }); }
+      if (!rooms || !rooms.length) { await sbClient.from('family_rooms').insert({ room_id: roomId, passcode_hash: passHash }); await sbClient.from('study_state').upsert({ room_id: roomId, payload: store, updated_at: new Date().toISOString() }, { onConflict: 'room_id' }); }
       else if (rooms[0].passcode_hash !== passHash) { showToast('合言葉が違います'); return; }
       currentRoom = { roomId }; localStorage.setItem(ROOM_STORAGE_KEY, JSON.stringify(currentRoom));
       const { data: rows } = await sbClient.from('study_state').select('payload').eq('room_id', roomId).limit(1);
-      if (rows?.[0]?.payload) { data = { ...structuredCloneSafe(defaultData), ...rows[0].payload }; saveLocal(); }
+      if (rows?.[0]?.payload) { store = normalizeRootStore(rows[0].payload); data = getActiveProfile().state; ensureActiveDataShape(); saveLocal(); }
       setSyncStatus('同期済', 'ok'); closeModal('room-modal'); renderAll(); showToast(`「${roomId}」に接続しました`);
     });
 
@@ -1494,61 +1731,36 @@
     document.querySelectorAll('.kanban-col').forEach(col => { col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('drag-over'); }); col.addEventListener('dragleave', () => col.classList.remove('drag-over')); col.addEventListener('drop', e => { e.preventDefault(); col.classList.remove('drag-over'); moveTask(Number(e.dataTransfer.getData('text/plain')), col.dataset.status); }); });
 
     function parsePages(str) {
-      const p = [];
-      const seen = new Set();
-      const pushUnique = (n) => {
-        if (isNaN(n) || n < 1 || n > 999) return;
-        if (!seen.has(n)) { seen.add(n); p.push(n); }
-      };
-      String(str || '')
-        .replace(/[pPｐＰ\.．]/g, '')
-        .replace(/[〜～]/g, '-')
-        .split(/[,、\s]+/)
-        .filter(Boolean)
-        .forEach(part => {
-          const m = part.trim().match(/^(\d+)\s*-\s*(\d+)$/);
-          if (m) {
-            const start = parseInt(m[1], 10);
-            const end = parseInt(m[2], 10);
-            if (start <= end) {
-              for (let i = start; i <= Math.min(end, start + 300); i++) pushUnique(i);
-            } else {
-              for (let i = start; i >= Math.max(end, start - 300); i--) pushUnique(i);
-            }
-          } else {
-            const num = parseInt(part.replace(/[^\d]/g, ''), 10);
-            pushUnique(num);
-          }
-        });
+      const p = [], seen = new Set();
+      const pushUnique = (n) => { if (!isNaN(n) && n >= 1 && n <= 999 && !seen.has(n)) { seen.add(n); p.push(n); } };
+      String(str || '').replace(/[pPｐＰ\.．]/g, '').replace(/[〜～]/g, '-').split(/[,、\s]+/).filter(Boolean).forEach(part => {
+        const m = part.trim().match(/^(\d+)\s*-\s*(\d+)$/);
+        if (m) {
+          const s = parseInt(m[1], 10), e = parseInt(m[2], 10);
+          if (s <= e) for (let i = s; i <= Math.min(e, s + 300); i++) pushUnique(i);
+          else for (let i = s; i >= Math.max(e, s - 300); i--) pushUnique(i);
+        } else pushUnique(parseInt(part.replace(/[^\d]/g, ''), 10));
+      });
       return p;
     }
 
     const cycle = ['', 'hard', 'good', 'great'], cellStyle = { '': 'bg-slate-100 text-slate-600 border-slate-200', 'hard': 'bg-amber-300 text-amber-900 border-amber-400', 'good': 'bg-sky-400 text-white border-sky-500', 'great': 'bg-emerald-500 text-white border-emerald-600' };
     function syncWorkbookProgressFromRecords(subject, workbookName, targetPages) {
-      const wb = (data.workbooks[subject] || []).find(w => w.name === workbookName);
-      if (!wb) return;
+      const wb = (data.workbooks[subject] || []).find(w => w.name === workbookName); if (!wb) return;
       wb.progress = wb.progress || {};
       const pageSet = new Set(targetPages.map(String));
       pageSet.forEach(p => { delete wb.progress[p]; });
       for (let i = data.records.length - 1; i >= 0; i--) {
         const r = data.records[i];
         if (r.subject !== subject || r.workbook !== workbookName) continue;
-        parsePages(r.pages).forEach(p => {
-          const key = String(p);
-          if (pageSet.has(key)) wb.progress[key] = r.rating;
-        });
+        parsePages(r.pages).forEach(p => { const key = String(p); if (pageSet.has(key)) wb.progress[key] = r.rating; });
       }
     }
     function cycleWorkbookPageProgress(subject, workbookName, page) {
       const wb = (data.workbooks[subject] || []).find(w => w.name === workbookName); if (!wb) return;
       wb.progress = wb.progress || {}; wb.counts = wb.counts || {};
       const key = String(page), prev = wb.progress[key] || '', next = cycle[(cycle.indexOf(prev) + 1) % cycle.length];
-      if (next) {
-        wb.progress[key] = next;
-        if (prev === '') wb.counts[key] = (Number(wb.counts[key]) || 0) + 1;
-      } else {
-        delete wb.progress[key];
-      }
+      if (next) { wb.progress[key] = next; if (prev === '') wb.counts[key] = (Number(wb.counts[key]) || 0) + 1; } else delete wb.progress[key];
       save(); renderProgress(); renderRecords(); renderProjects();
     }
 
@@ -1577,30 +1789,20 @@
         if (t) t.status = pendingCompleteContext.prevStatus;
         save(); renderTasks();
       }
-      pendingCompleteContext = null;
-      closeModal('complete-record-modal');
+      pendingCompleteContext = null; closeModal('complete-record-modal');
     });
     document.getElementById('skip-complete-record').addEventListener('click', () => {
       if (pendingCompleteContext && (pendingCompleteContext.source === 'workbook-page' || pendingCompleteContext.source === 'project-mini-page')) {
         const { subject, workbook, pages } = pendingCompleteContext.payload;
         cycleWorkbookPageProgress(subject, workbook, pages);
       }
-      pendingCompleteContext = null;
-      closeModal('complete-record-modal');
+      pendingCompleteContext = null; closeModal('complete-record-modal');
     });
     document.getElementById('complete-record-form').addEventListener('submit', e => {
       e.preventDefault(); if (!pendingCompleteContext) return;
       const per = {}; document.querySelectorAll('.comp-page-rating').forEach(s => per[Number(s.dataset.page)] = s.value);
-      addRecordAndApplyProgress({
-        ...pendingCompleteContext.payload,
-        rating: document.getElementById('comp-rating').value,
-        perPageRatings: per,
-        minutes: Number(document.getElementById('comp-minutes').value) || 0,
-        memo: document.getElementById('comp-memo').value.trim()
-      });
-      pendingCompleteContext = null;
-      closeModal('complete-record-modal');
-      showToast('記録と進捗に反映しました');
+      addRecordAndApplyProgress({ ...pendingCompleteContext.payload, rating: document.getElementById('comp-rating').value, perPageRatings: per, minutes: Number(document.getElementById('comp-minutes').value) || 0, memo: document.getElementById('comp-memo').value.trim() });
+      pendingCompleteContext = null; closeModal('complete-record-modal'); showToast('記録と進捗に反映しました');
     });
     window.moveTask = (id, status) => { const t = data.tasks.find(x => x.id === id); if (!t) return; const prev = t.status; t.status = status; save(); renderTasks(); renderCalendar(); if (status === 'done' && prev !== 'done' && t.workbook && t.pages) openCompleteModal({ source: 'task', taskId: t.id, prevStatus: prev, payload: { subject: t.subject, workbook: t.workbook, pages: t.pages } }); };
     window.deleteTask = (id) => { data.tasks = data.tasks.filter(t => t.id !== id); save(); renderTasks(); renderCalendar(); };
@@ -1630,12 +1832,7 @@
       syncWorkbookProgressFromRecords(nextSub, nextWb, parsePages(nextPages));
       save(); renderRecords(); renderProgress(); renderProjects(); closeModal('edit-record-modal'); showToast('記録と進捗を更新しました');
     });
-    window.deleteRecord = (id) => {
-      const target = data.records.find(x => x.id === id);
-      data.records = data.records.filter(x => x.id !== id);
-      if (target) syncWorkbookProgressFromRecords(target.subject, target.workbook, parsePages(target.pages));
-      save(); renderRecords(); renderProgress(); renderProjects();
-    };
+    window.deleteRecord = (id) => { const target = data.records.find(x => x.id === id); data.records = data.records.filter(x => x.id !== id); if (target) syncWorkbookProgressFromRecords(target.subject, target.workbook, parsePages(target.pages)); save(); renderRecords(); renderProgress(); renderProjects(); };
     document.getElementById('record-form').addEventListener('submit', e => { e.preventDefault(); addRecordAndApplyProgress({ subject: document.getElementById('rec-subject').value, workbook: document.getElementById('rec-workbook').value, pages: document.getElementById('rec-pages').value.trim(), rating: document.getElementById('rec-rating').value, minutes: Number(document.getElementById('rec-minutes').value) || 0, memo: document.getElementById('rec-memo').value.trim() }); document.getElementById('rec-pages').value = ''; document.getElementById('rec-memo').value = ''; showToast('記録を保存しました'); });
 
     document.getElementById('toggle-reset-mode').addEventListener('click', e => { resetMode = !resetMode; e.currentTarget.textContent = `回数リセットモード: ${resetMode ? 'ON' : 'OFF'}`; });
@@ -1654,13 +1851,8 @@
       if (!pendingResetTarget) return;
       const { subject, workbookName, page } = pendingResetTarget;
       const wb = (data.workbooks[subject] || []).find(w => w.name === workbookName); if (!wb) return;
-      wb.counts = wb.counts || {}; wb.progress = wb.progress || {};
-      wb.counts[String(page)] = 0; delete wb.progress[String(page)];
-      data.records = (data.records || []).filter(r => {
-        if (r.subject !== subject || r.workbook !== workbookName) return true;
-        const pages = parsePages(r.pages);
-        return !(pages.length === 1 && pages[0] === Number(page));
-      });
+      wb.counts = wb.counts || {}; wb.progress = wb.progress || {}; wb.counts[String(page)] = 0; delete wb.progress[String(page)];
+      data.records = (data.records || []).filter(r => { if (r.subject !== subject || r.workbook !== workbookName) return true; const pages = parsePages(r.pages); return !(pages.length === 1 && pages[0] === Number(page)); });
       save(); renderRecords(); renderProgress(); renderProjects(); closeModal('reset-page-modal'); showToast('習熟度・回数・記録を削除しました');
     });
 
@@ -1681,12 +1873,7 @@
       const pct = Math.round((done / wb.totalPages) * 100); document.getElementById('prog-summary').textContent = `取り組み済み: ${done} / ${wb.totalPages}`; document.getElementById('prog-percent').textContent = `${pct}%`; document.getElementById('prog-bar').style.width = `${pct}%`;
     }
     window.selectWorkbook = (i) => { currentWorkbookIdx = i; renderProgress(); };
-    window.handlePageClick = (p) => {
-      const sub = document.getElementById('prog-subject').value, wb = (data.workbooks[sub] || [])[currentWorkbookIdx];
-      if (!wb) return;
-      if (resetMode) return openResetModalForWorkbook(sub, wb.name, p);
-      openCompleteModal({ source: 'workbook-page', payload: { subject: sub, workbook: wb.name, pages: String(p) } });
-    };
+    window.handlePageClick = (p) => { const sub = document.getElementById('prog-subject').value, wb = (data.workbooks[sub] || [])[currentWorkbookIdx]; if (!wb) return; if (resetMode) return openResetModalForWorkbook(sub, wb.name, p); openCompleteModal({ source: 'workbook-page', payload: { subject: sub, workbook: wb.name, pages: String(p) } }); };
     document.getElementById('prog-subject').addEventListener('change', () => { currentWorkbookIdx = 0; renderProgress(); });
     document.getElementById('add-workbook-form').addEventListener('submit', e => { e.preventDefault(); const sub = document.getElementById('prog-subject').value, cfg = presetConfig[document.getElementById('new-wb-preset').value] || presetConfig.page; data.workbooks[sub].push({ name: document.getElementById('new-wb-name').value.trim(), totalPages: Math.max(1, Math.min(300, Number(document.getElementById('new-wb-pages').value) || 30)), unitPrefix: cfg.unitPrefix, unitSuffix: cfg.unitSuffix, progress: {}, counts: {} }); currentWorkbookIdx = data.workbooks[sub].length - 1; document.getElementById('new-wb-name').value = ''; save(); renderProgress(); syncTaskWorkbooks(); syncBulkHomeworkWorkbooks(); syncRecordWorkbooks(); });
     document.getElementById('prog-save-pages').addEventListener('click', () => { const wb = (data.workbooks[document.getElementById('prog-subject').value] || [])[currentWorkbookIdx]; if (!wb) return; wb.totalPages = Math.max(1, Math.min(300, Number(document.getElementById('prog-total-pages').value) || 50)); save(); renderProgress(); });
@@ -1719,9 +1906,7 @@
     window.syncProjectWorkbooks = () => { const sub = document.getElementById('proj-item-subject')?.value, sel = document.getElementById('proj-item-wb'); if (!sub || !sel) return; sel.innerHTML = `<option value="">ワーク連動なし</option>` + (data.workbooks[sub] || []).map(w => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`).join(''); };
     window.addProjectItem = (e) => {
       e.preventDefault(); const p = getActiveProject(); if (!p) return;
-      const subject = document.getElementById('proj-item-subject').value;
-      const workbook = document.getElementById('proj-item-wb').value;
-      const pagesRaw = document.getElementById('proj-item-pages').value.trim();
+      const subject = document.getElementById('proj-item-subject').value, workbook = document.getElementById('proj-item-wb').value, pagesRaw = document.getElementById('proj-item-pages').value.trim();
       const wb = (data.workbooks[subject] || []).find(w => w.name === workbook);
       const parsed = parsePages(pagesRaw);
       const normalizedPages = parsed.length ? (parsed.length === 1 && /^\d+$/.test(pagesRaw) ? String(parsed[0]) : pagesRaw) : pagesRaw;
@@ -1733,10 +1918,7 @@
     };
     window.toggleProjectItem = (id) => { const p = getActiveProject(), it = p?.items.find(x => x.id === id); if (it) { it.done = !it.done; save(); renderProjects(); } };
     window.deleteProjectItem = (id) => { const p = getActiveProject(); if (!p) return; p.items = p.items.filter(x => x.id !== id); save(); renderProjects(); };
-    window.toggleProjectMiniPage = (subject, workbookName, page) => {
-      if (resetMode) return openResetModalForWorkbook(subject, workbookName, page);
-      openCompleteModal({ source: 'project-mini-page', payload: { subject, workbook: workbookName, pages: String(page) } });
-    };
+    window.toggleProjectMiniPage = (subject, workbookName, page) => { if (resetMode) return openResetModalForWorkbook(subject, workbookName, page); openCompleteModal({ source: 'project-mini-page', payload: { subject, workbook: workbookName, pages: String(page) } }); };
     function getProjectItemStats(it) {
       if (!it.workbook || !it.pages) return { done: it.done ? 1 : 0, total: 1, pages: [] };
       const pages = parsePages(it.pages); if (!pages.length) return { done: it.done ? 1 : 0, total: 1, pages: [] };
@@ -1785,7 +1967,7 @@
     }
 
     function renderAll() {
-      renderSubjectSelects(); renderVisibilityControls(); renderCountdowns(); renderTodayHabits(); renderScheduleTypeSelects(); renderSchedules(); renderCalendar();
+      renderProfileUI(); renderSubjectSelects(); renderVisibilityControls(); renderCountdowns(); renderTodayHabits(); renderScheduleTypeSelects(); renderSchedules(); renderCalendar();
       syncTaskWorkbooks(); renderTasks(); syncRecordWorkbooks(); renderRecords(); renderProgress(); renderProjects();
     }
     renderAll();
@@ -1794,7 +1976,7 @@
     else if (currentRoom?.roomId) {
       (async () => {
         const { data: rows } = await sbClient.from('study_state').select('payload').eq('room_id', currentRoom.roomId).limit(1);
-        if (rows?.[0]?.payload) { data = { ...structuredCloneSafe(defaultData), ...rows[0].payload }; saveLocal(); renderAll(); }
+        if (rows?.[0]?.payload) { store = normalizeRootStore(rows[0].payload); data = getActiveProfile().state; ensureActiveDataShape(); saveLocal(); renderAll(); }
         setSyncStatus('同期済', 'ok');
       })();
     }
