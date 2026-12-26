@@ -13,6 +13,27 @@
       overflow-x: hidden;
     }
     .drag-over { outline: 2px dashed #10b981; background-color: #ecfdf5; }
+
+    /* スマホ版（639px以下）のカレンダーだけ見やすく調整 */
+    @media (max-width: 639px) {
+      #calendar-scroll-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+      }
+      #calendar-header-row,
+      #calendar-grid {
+        min-width: 540px;
+      }
+      #calendar-grid .cal-day-cell {
+        min-height: 5.5rem;
+        padding: 6px;
+      }
+      #calendar-grid .cal-sch-line {
+        font-size: 11px;
+        line-height: 1.25;
+      }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen">
@@ -751,10 +772,13 @@
               <button type="button" id="cal-next-month" class="px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 font-bold">翌月 ▶</button>
             </div>
           </div>
-          <div class="grid grid-cols-7 gap-1 text-center text-xs sm:text-sm font-bold text-slate-500">
-            <div class="text-rose-500">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="text-sky-600">土</div>
+          <div id="calendar-scroll-wrap">
+            <div id="calendar-header-row" class="grid grid-cols-7 gap-1 text-center text-xs sm:text-sm font-bold text-slate-500 mb-1">
+              <div class="text-rose-500">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="text-sky-600">土</div>
+            </div>
+            <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5 text-xs sm:text-sm"></div>
           </div>
-          <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5 text-xs sm:text-sm"></div>
+          <p class="sm:hidden text-[11px] text-slate-400">※ スマホではカレンダーを左右にスワイプして1日分を広く見られます。</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 pt-3 border-t border-slate-100">
@@ -989,15 +1013,13 @@
       }, 400);
     }
 
-    // 生活習慣＆ハビットトラッカー
     function isHabitDone(ymd, habitId) { return Boolean(data.habitLogs?.[ymd]?.[habitId]); }
     function toggleHabitCheck(ymd, habitId) {
       data.habitLogs = data.habitLogs || {};
       data.habitLogs[ymd] = data.habitLogs[ymd] || {};
       data.habitLogs[ymd][habitId] = !data.habitLogs[ymd][habitId];
       if (!data.habitLogs[ymd][habitId]) delete data.habitLogs[ymd][habitId];
-      save();
-      renderTodayHabits();
+      save(); renderTodayHabits();
       if (!document.getElementById('habit-tracker-modal').classList.contains('hidden')) renderHabitTracker();
     }
     window.toggleHabitCheck = toggleHabitCheck;
@@ -1344,7 +1366,6 @@
     document.getElementById('cd-cancel-edit-btn').addEventListener('click', resetCountdownForm);
     document.getElementById('countdown-form').addEventListener('submit', e => { e.preventDefault(); const title = document.getElementById('cd-title').value.trim(), date = document.getElementById('cd-date').value; if (editingCountdownId !== null) { const c = data.countdowns.find(x => x.id === editingCountdownId); if (c) { c.title = title; c.date = date; } } else data.countdowns.push({ id: Date.now(), title, date, visible: true }); resetCountdownForm(); save(); renderCountdowns(); renderCountdownManageList(); renderCalendar(); });
 
-    // 1か月分宿題まとめ登録
     document.getElementById('bhw-start-date').value = todayYMD;
     const oneM = new Date(); oneM.setMonth(oneM.getMonth() + 1); document.getElementById('bhw-end-date').value = formatDateYMD(oneM);
     function syncBulkHomeworkWorkbooks() { const sub = document.getElementById('bhw-subject').value, sel = document.getElementById('bhw-workbook'); sel.innerHTML = `<option value="">フリー入力</option>` + (data.workbooks[sub] || []).map(w => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`).join(''); document.getElementById('bhw-title').required = !sel.value; }
@@ -1364,7 +1385,6 @@
       save(); renderTasks(); renderCalendar(); closeModal('bulk-homework-modal'); showToast(`${added}件の宿題を登録しました`);
     });
 
-    // スケジュール＆カレンダー
     function getScheduleTypeMeta(key) { const f = (data.scheduleTypes || []).find(t => t.key === key); return f ? { ...f, ...(colorThemes[f.color] || colorThemes.emerald) } : { key: 'other', label: 'その他', ...colorThemes.emerald }; }
     function renderScheduleTypeSelects() {
       const html = (data.scheduleTypes || []).map(t => `<option value="${escapeHtml(t.key)}">${escapeHtml(t.label)}</option>`).join('');
@@ -1434,19 +1454,18 @@
       (data.schedules || []).forEach(s => { const k = s.date || todayYMD; (schMap[k] = schMap[k] || []).push(s); });
       Object.values(schMap).forEach(arr => arr.sort((a, b) => (a.start || '').localeCompare(b.start || '')));
       (data.tasks || []).forEach(t => { const k = t.dueDate || todayYMD; (taskMap[k] = taskMap[k] || []).push(t); });
-      const cells = []; for (let i = 0; i < firstDay; i++) cells.push('<div class="min-h-[4.25rem] sm:min-h-[5.5rem] rounded-lg bg-slate-50/60"></div>');
+      const cells = []; for (let i = 0; i < firstDay; i++) cells.push('<div class="cal-day-cell min-h-[4.25rem] sm:min-h-[5.5rem] rounded-lg bg-slate-50/60"></div>');
       for (let day = 1; day <= lastDate; day++) {
         const ymd = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`, sc = schMap[ymd] || [], tk = taskMap[ymd] || [], isSel = ymd === selectedScheduleDate, isToday = ymd === todayYMD;
-        const schLines = sc.slice(0, 2).map(s => { const meta = getScheduleTypeMeta(s.type); return `<div class="flex items-center gap-1 text-[10px] sm:text-[11px] leading-tight text-slate-700 truncate"><span class="w-1.5 h-1.5 rounded-full shrink-0 ${meta.dot}"></span><span class="truncate">${escapeHtml(s.title)}</span></div>`; }).join('');
-        const extraLine = sc.length > 2 ? `<div class="text-[9px] sm:text-[10px] leading-tight text-slate-400 font-medium">+${sc.length - 2}件</div>` : '';
-        cells.push(`<button type="button" onclick="setSelectedScheduleDate('${ymd}')" class="min-h-[4.25rem] sm:min-h-[5.5rem] rounded-lg border p-1 sm:p-1.5 text-left flex flex-col justify-between gap-0.5 sm:gap-1 ${isSel ? 'border-emerald-500 bg-emerald-50/60 ring-1 ring-emerald-500' : 'border-slate-200 bg-white hover:bg-slate-50'}"><div class="flex items-center justify-between"><span class="font-bold ${isToday ? 'text-emerald-600' : 'text-slate-700'}">${day}</span>${tk.length ? `<span class="text-[10px] sm:text-xs bg-emerald-100 text-emerald-700 font-bold px-1 rounded">宿${tk.length}</span>` : ''}</div><div class="space-y-0.5 min-w-0">${schLines}${extraLine}</div></button>`);
+        const schLines = sc.slice(0, 3).map(s => { const meta = getScheduleTypeMeta(s.type); return `<div class="cal-sch-line flex items-center gap-1 text-[10px] sm:text-[11px] leading-tight text-slate-700 truncate"><span class="w-1.5 h-1.5 rounded-full shrink-0 ${meta.dot}"></span><span class="truncate">${escapeHtml(s.title)}</span></div>`; }).join('');
+        const extraLine = sc.length > 3 ? `<div class="text-[10px] leading-tight text-slate-400 font-medium">+${sc.length - 3}件</div>` : '';
+        cells.push(`<button type="button" onclick="setSelectedScheduleDate('${ymd}')" class="cal-day-cell min-h-[4.25rem] sm:min-h-[5.5rem] rounded-lg border p-1 sm:p-1.5 text-left flex flex-col justify-between gap-0.5 sm:gap-1 ${isSel ? 'border-emerald-500 bg-emerald-50/60 ring-1 ring-emerald-500' : 'border-slate-200 bg-white hover:bg-slate-50'}"><div class="flex items-center justify-between"><span class="font-bold ${isToday ? 'text-emerald-600' : 'text-slate-700'}">${day}</span>${tk.length ? `<span class="text-[10px] sm:text-xs bg-emerald-100 text-emerald-700 font-bold px-1 rounded">宿${tk.length}</span>` : ''}</div><div class="space-y-0.5 min-w-0">${schLines}${extraLine}</div></button>`);
       }
       document.getElementById('calendar-grid').innerHTML = cells.join('');
     }
     document.getElementById('schedule-form').addEventListener('submit', e => { e.preventDefault(); const typeKey = document.getElementById('sch-type').value; const title = document.getElementById('sch-title').value.trim() || getScheduleTypeMeta(typeKey).label; data.schedules.push({ id: Date.now(), date: selectedScheduleDate, start: document.getElementById('sch-start').value, end: document.getElementById('sch-end').value, type: typeKey, title }); document.getElementById('sch-title').value = ''; save(); renderSchedules(); renderCalendar(); showToast('予定を追加しました'); });
     document.getElementById('bulk-schedule-form').addEventListener('submit', e => { e.preventDefault(); const s = new Date(document.getElementById('bulk-start-date').value + 'T00:00:00'), eD = new Date(document.getElementById('bulk-end-date').value + 'T00:00:00'), days = Array.from(document.querySelectorAll('.bulk-day:checked')).map(cb => Number(cb.value)); if (!days.length || s > eD) return; const typeKey = document.getElementById('bulk-type').value, title = document.getElementById('bulk-title').value.trim() || getScheduleTypeMeta(typeKey).label; let added = 0, cur = new Date(s); const baseId = Date.now(); while (cur <= eD && added < 120) { if (days.includes(cur.getDay())) { data.schedules.push({ id: baseId + added, date: formatDateYMD(cur), start: document.getElementById('bulk-start-time').value, end: document.getElementById('bulk-end-time').value, type: typeKey, title }); added++; } cur.setDate(cur.getDate() + 1); } save(); renderSchedules(); renderCalendar(); showToast(`${added}件の予定を追加しました`); });
 
-    // タスク＆統計
     function syncTaskWorkbooks() { const sub = document.getElementById('task-subject').value, sel = document.getElementById('task-workbook'); sel.innerHTML = `<option value="">フリー入力</option>` + (data.workbooks[sub] || []).map(w => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`).join(''); document.getElementById('task-title').required = !sel.value; }
     document.getElementById('task-subject').addEventListener('change', syncTaskWorkbooks);
     document.getElementById('task-workbook').addEventListener('change', () => { document.getElementById('task-title').required = !document.getElementById('task-workbook').value; });
@@ -1466,7 +1485,6 @@
     }
     document.querySelectorAll('.kanban-col').forEach(col => { col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('drag-over'); }); col.addEventListener('dragleave', () => col.classList.remove('drag-over')); col.addEventListener('drop', e => { e.preventDefault(); col.classList.remove('drag-over'); moveTask(Number(e.dataTransfer.getData('text/plain')), col.dataset.status); }); });
 
-    // 連続範囲（1-5）と任意指定（1,4,12など）の両方に対応し、入力順を保持
     function parsePages(str) {
       const p = [];
       const seen = new Set();
@@ -1497,7 +1515,6 @@
       return p;
     }
 
-    // 双方向連動コア
     const cycle = ['', 'hard', 'good', 'great'], cellStyle = { '': 'bg-slate-100 text-slate-600 border-slate-200', 'hard': 'bg-amber-300 text-amber-900 border-amber-400', 'good': 'bg-sky-400 text-white border-sky-500', 'great': 'bg-emerald-500 text-white border-emerald-600' };
     function syncWorkbookProgressFromRecords(subject, workbookName, targetPages) {
       const wb = (data.workbooks[subject] || []).find(w => w.name === workbookName);
@@ -1581,7 +1598,6 @@
     window.deleteTask = (id) => { data.tasks = data.tasks.filter(t => t.id !== id); save(); renderTasks(); renderCalendar(); };
     document.getElementById('task-form').addEventListener('submit', e => { e.preventDefault(); const sub = document.getElementById('task-subject').value, wbName = document.getElementById('task-workbook').value, pages = document.getElementById('task-pages').value.trim(), wb = (data.workbooks[sub] || []).find(w => w.name === wbName), label = pages ? formatUnitLabel(wb, pages) : '', title = document.getElementById('task-title').value.trim() || (wbName ? `${wbName}${label ? ` ${label}` : ''}` : ''); if (!title) return; data.tasks.push({ id: Date.now(), subject: sub, title, status: document.getElementById('task-status').value, workbook: wbName || '', pages: wbName ? pages : '', dueDate: selectedScheduleDate }); document.getElementById('task-title').value = ''; document.getElementById('task-pages').value = ''; save(); renderTasks(); renderCalendar(); closeModal('task-modal'); showToast('タスクを追加しました'); });
 
-    // 記録＆ワーク進捗
     function syncRecordWorkbooks() { document.getElementById('rec-workbook').innerHTML = (data.workbooks[document.getElementById('rec-subject').value] || []).map(w => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`).join(''); }
     document.getElementById('rec-subject').addEventListener('change', syncRecordWorkbooks);
     function addRecordAndApplyProgress({ subject, workbook, pages, rating, perPageRatings = {}, minutes, memo }) {
@@ -1668,7 +1684,6 @@
     document.getElementById('prog-save-pages').addEventListener('click', () => { const wb = (data.workbooks[document.getElementById('prog-subject').value] || [])[currentWorkbookIdx]; if (!wb) return; wb.totalPages = Math.max(1, Math.min(300, Number(document.getElementById('prog-total-pages').value) || 50)); save(); renderProgress(); });
     document.getElementById('prog-delete-wb').addEventListener('click', () => { const sub = document.getElementById('prog-subject').value; if (data.workbooks[sub].length <= 1) return; data.workbooks[sub].splice(currentWorkbookIdx, 1); currentWorkbookIdx = 0; save(); renderProgress(); });
 
-    // テスト・課題（期限の近い順・今日タブ統合）
     function getActiveProject() {
       const sorted = getSortedProjects();
       if (!sorted.length) return null;
