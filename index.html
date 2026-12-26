@@ -1035,7 +1035,7 @@
         { id: 2, title: '学年末テスト', date: formatDateYMD(new Date(todayDate.getFullYear() + 1, 1, 18)), visible: true }
       ],
       schedules: [
-        { id: 1, date: todayYMD, start: '15:45', end: '17:30', type: 'club', title: '部活' },
+        { id: 1, date: todayYMD, start: '15:40', end: '17:30', type: 'club', title: '部活' },
         { id: 2, date: todayYMD, start: '19:00', end: '20:30', type: 'cram', title: '塾（数学）' }
       ],
       tasks: [
@@ -1123,6 +1123,69 @@
         const { error } = await sbClient.from('study_state').upsert({ room_id: currentRoom.roomId, payload: store, updated_at: new Date().toISOString() }, { onConflict: 'room_id' });
         if (error) setSyncStatus('エラー', 'err'); else setSyncStatus('同期済', 'ok');
       }, 400);
+    }
+
+    /* 予定時刻入力の10分刻みUI */
+    function enhanceTenMinuteTimeInputs() {
+      const minutes = ['00', '10', '20', '30', '40', '50'];
+      const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
+
+      document.querySelectorAll('input[type="time"]').forEach((input) => {
+        if (input.dataset.tenMinEnhanced === '1') return;
+        input.dataset.tenMinEnhanced = '1';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'inline-flex items-center gap-1 bg-white border border-slate-200 rounded-lg px-2 py-1';
+
+        const hourSel = document.createElement('select');
+        hourSel.className = 'bg-transparent text-slate-800 font-medium focus:outline-none';
+        hourSel.innerHTML = hours.map(h => `<option value="${h}">${h}</option>`).join('');
+
+        const sep = document.createElement('span');
+        sep.className = 'text-slate-400 font-bold';
+        sep.textContent = ':';
+
+        const minSel = document.createElement('select');
+        minSel.className = 'bg-transparent text-slate-800 font-medium focus:outline-none';
+        minSel.innerHTML = minutes.map(m => `<option value="${m}">${m}</option>`).join('');
+
+        input.step = '600';
+        input.classList.add('hidden');
+
+        const syncFromInput = () => {
+          const [hh = '00', mm = '00'] = (input.value || '00:00').split(':');
+          const hNum = parseInt(hh, 10);
+          const mNum = parseInt(mm, 10);
+          const snappedMin = String((Math.round((isNaN(mNum) ? 0 : mNum) / 10) * 10) % 60).padStart(2, '0');
+          const hNorm = String(isNaN(hNum) ? 0 : Math.min(23, Math.max(0, hNum))).padStart(2, '0');
+          hourSel.value = hNorm;
+          minSel.value = snappedMin;
+          input.value = `${hNorm}:${snappedMin}`;
+        };
+
+        const syncToInput = () => {
+          input.value = `${hourSel.value}:${minSel.value}`;
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+
+        hourSel.addEventListener('change', syncToInput);
+        minSel.addEventListener('change', syncToInput);
+
+        const origDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+        if (origDesc && origDesc.set) {
+          Object.defineProperty(input, 'value', {
+            get() { return origDesc.get.call(this); },
+            set(v) {
+              origDesc.set.call(this, v);
+              syncFromInput();
+            }
+          });
+        }
+
+        syncFromInput();
+        input.parentNode.insertBefore(wrap, input.nextSibling);
+        wrap.append(hourSel, sep, minSel);
+      });
     }
 
     /* アカウント切替・追加・名前変更・削除 */
@@ -1247,7 +1310,7 @@
     document.getElementById('open-profile-modal-from-settings').addEventListener('click', () => { renderProfileUI(); openModal('profile-modal'); });
     document.getElementById('close-profile-modal').addEventListener('click', () => closeModal('profile-modal'));
 
-    /* 以下、既存ロジック */
+    /* 生活習慣 */
     function isHabitDone(ymd, habitId) { return Boolean(data.habitLogs?.[ymd]?.[habitId]); }
     function toggleHabitCheck(ymd, habitId) {
       data.habitLogs = data.habitLogs || {};
@@ -1537,7 +1600,7 @@
       document.getElementById('bulk-schedule-form').classList.toggle('hidden', panel !== 'bulk');
       document.getElementById('sch-panel-types').classList.toggle('hidden', panel !== 'types');
     }
-    function openScheduleEditorModal(panel = 'single') { document.getElementById('editor-date-label').textContent = selectedScheduleDate; renderScheduleTypeSelects(); switchSchedulePanel(panel); openModal('schedule-editor-modal'); }
+    function openScheduleEditorModal(panel = 'single') { document.getElementById('editor-date-label').textContent = selectedScheduleDate; renderScheduleTypeSelects(); switchSchedulePanel(panel); openModal('schedule-editor-modal'); enhanceTenMinuteTimeInputs(); }
 
     document.getElementById('menu-open-project-modal').addEventListener('click', openCreateProjectModal);
     document.getElementById('close-create-project-modal').addEventListener('click', () => closeModal('create-project-modal'));
@@ -1642,6 +1705,7 @@
       document.getElementById('edit-sch-type').value = s.type || (data.scheduleTypes[0]?.key || 'club');
       document.getElementById('edit-sch-title').value = s.title || '';
       openModal('edit-schedule-modal');
+      enhanceTenMinuteTimeInputs();
     };
     document.getElementById('cancel-edit-schedule').addEventListener('click', () => { editingScheduleId = null; closeModal('edit-schedule-modal'); });
     document.getElementById('edit-schedule-form').addEventListener('submit', (e) => {
@@ -1959,7 +2023,7 @@
             const st = getProjectItemStats(it);
             const miniGrid = st.pages.length ? `<div class="mt-2.5 grid grid-cols-5 sm:grid-cols-10 gap-1.5">${st.pages.map(pg => { const status = st.wb?.progress?.[String(pg)] || '', cnt = Number(st.wb?.counts?.[String(pg)]) || 0; return `<button type="button" onclick="toggleProjectMiniPage('${escapeAttr(it.subject)}','${escapeAttr(it.workbook)}',${pg})" oncontextmenu="event.preventDefault();openResetModalForWorkbook('${escapeAttr(it.subject)}','${escapeAttr(it.workbook)}',${pg})" class="relative h-10 rounded-lg border text-xs sm:text-sm font-bold px-1 truncate transition hover:scale-105 ${cellStyle[status] || cellStyle['']}">${escapeHtml(formatUnitLabel(st.wb, pg))}${cnt > 0 ? `<span class="absolute -top-1 -right-1 bg-slate-800 text-white text-xs px-1 rounded-full leading-tight">×${cnt}</span>` : ''}</button>`; }).join('')}</div>` : '';
             const allDone = st.pages.length ? st.done === st.total : it.done;
-            const rangeLabel = it.workbook && it.pages ? `${it.workbook} ${formatUnitLabel(st.wb, it.pages)}（${st.done}/${st.total}）` : '';
+            const rangeLabel = it.workbook && it.pages ? `${st.done}/${st.total}` : '';
             return `<div class="border border-slate-200 rounded-xl p-3.5 bg-white"><div class="flex items-center justify-between gap-2 text-sm"><label class="flex items-center gap-2 cursor-pointer flex-wrap"><input type="checkbox" ${allDone ? 'checked' : ''} ${st.pages.length ? 'disabled' : ''} onchange="toggleProjectItem(${it.id})" /><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${getSubjectBadgeClass(it.subject)}">${escapeHtml(it.subject || '宿題')}</span><span class="${allDone ? 'line-through text-slate-400' : 'text-slate-800 font-bold'}">${escapeHtml(it.title)}</span>${rangeLabel ? `<span class="text-xs text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded font-medium">${escapeHtml(rangeLabel)}</span>` : ''}</label><button type="button" onclick="deleteProjectItem(${it.id})" class="text-xs text-slate-400 hover:text-rose-500">削除</button></div>${miniGrid}</div>`;
           }).join('') : '<p class="text-sm text-slate-400 p-4 text-center border border-dashed border-slate-200 rounded-xl">まだ課題項目がありません</p>'}
         </div>`;
@@ -1967,6 +2031,7 @@
     }
 
     function renderAll() {
+      enhanceTenMinuteTimeInputs();
       renderProfileUI(); renderSubjectSelects(); renderVisibilityControls(); renderCountdowns(); renderTodayHabits(); renderScheduleTypeSelects(); renderSchedules(); renderCalendar();
       syncTaskWorkbooks(); renderTasks(); syncRecordWorkbooks(); renderRecords(); renderProgress(); renderProjects();
     }
