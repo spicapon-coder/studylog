@@ -29,7 +29,6 @@
       <div class="flex flex-wrap items-center gap-2">
         <nav class="flex flex-wrap bg-slate-100 p-1 rounded-xl gap-1 text-sm font-medium">
           <button type="button" data-tab="today" class="tab-btn px-3.5 py-1.5 rounded-lg bg-white text-emerald-600 shadow-sm transition">今日</button>
-          <button type="button" data-tab="events" class="tab-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition">テスト・課題</button>
           <button type="button" data-tab="calendar" class="tab-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition">カレンダー</button>
           <button type="button" data-tab="data" class="tab-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition">学習データ</button>
         </nav>
@@ -546,13 +545,13 @@
       </div>
     </div>
 
-    <!-- タブ1: 今日 -->
+    <!-- タブ1: 今日（テスト・課題統合） -->
     <section id="tab-today" class="space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <h2 id="today-schedule-heading" class="font-bold text-base text-slate-800">今日の予定</h2>
-            <a href="#today-projects-anchor" class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold hover:bg-indigo-100 transition">テスト・課題一覧へ ↓</a>
+            <a href="#today-projects-anchor" class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold hover:bg-indigo-100 transition">テスト・課題へ ↓</a>
           </div>
           <div class="flex items-center gap-2">
             <button type="button" id="today-reset-day-btn" class="hidden text-sm px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">今日に戻る</button>
@@ -593,38 +592,21 @@
           <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0"></span>
           <span id="today-proj-text" class="text-sm sm:text-base font-bold text-slate-800 truncate">テスト・課題を確認する</span>
         </div>
-        <span class="text-sm font-bold text-indigo-600 shrink-0">開く →</span>
+        <span id="today-proj-bar-action" class="text-sm font-bold text-indigo-600 shrink-0">表示して開く ↓</span>
       </button>
 
-      <!-- テスト・課題一覧（初期非表示・表示/非表示切替） -->
+      <!-- 統合セクション: テスト・課題管理（表示/非表示切替） -->
       <div id="today-projects-anchor"></div>
-      <div id="today-projects-section" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <h2 class="font-bold text-base text-slate-800">テスト・課題一覧</h2>
-            <span id="today-projects-count" class="text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">0件</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" id="today-projects-open-tab-btn" class="text-xs px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">テスト・課題タブへ</button>
-            <button type="button" id="today-projects-toggle-btn" class="text-xs px-3 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium">非表示にする</button>
-          </div>
-        </div>
-        <div id="today-projects-list" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
-      </div>
-      <div id="today-projects-hidden-bar" class="bg-white rounded-2xl border border-dashed border-slate-300 px-4 py-2.5 flex items-center justify-between text-sm text-slate-500">
-        <span>テスト・課題一覧は非表示中です（最初の登録は「テスト・課題」タブ）</span>
-        <button type="button" id="today-projects-show-btn" class="text-xs px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">表示する</button>
-      </div>
-    </section>
-
-    <!-- タブ2: テスト・課題 -->
-    <section id="tab-events" class="hidden space-y-5">
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+      <div id="today-projects-section" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="font-bold text-lg text-slate-800">テスト・課題管理</h2>
-            <p class="text-sm text-slate-500 mt-0.5">ミニマスをタップすると記録・進捗フォームが開きます。右クリックでリセット。</p>
+            <div class="flex items-center gap-2">
+              <h2 class="font-bold text-lg text-slate-800">テスト・課題管理</h2>
+              <span id="today-projects-count" class="text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">0件</span>
+            </div>
+            <p class="text-sm text-slate-500 mt-0.5">新規作成・課題追加・ミニマス進捗をここで管理できます。右クリックでリセット。</p>
           </div>
+          <button type="button" id="today-projects-toggle-btn" class="text-xs px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium">非表示にする</button>
         </div>
 
         <form id="create-project-form" class="flex flex-wrap items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-sm">
@@ -636,9 +618,14 @@
         <div class="flex flex-wrap gap-2 border-b border-slate-100 pb-3" id="project-tabs"></div>
         <div id="project-detail" class="space-y-4"></div>
       </div>
+
+      <div id="today-projects-hidden-bar" class="bg-white rounded-2xl border border-dashed border-slate-300 px-4 py-2.5 flex items-center justify-between text-sm text-slate-500">
+        <span>テスト・課題管理は非表示中です</span>
+        <button type="button" id="today-projects-show-btn" class="text-xs px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">表示する</button>
+      </div>
     </section>
 
-    <!-- タブ3: カレンダー -->
+    <!-- タブ2: カレンダー -->
     <section id="tab-calendar" class="hidden space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -687,7 +674,7 @@
       </div>
     </section>
 
-    <!-- タブ4: 学習データ -->
+    <!-- タブ3: 学習データ -->
     <section id="tab-data" class="hidden space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex gap-2">
@@ -970,8 +957,8 @@
 
     function switchMainTab(target) {
       document.querySelectorAll('.tab-btn').forEach(b => b.className = b.dataset.tab === target ? 'tab-btn px-3.5 py-1.5 rounded-lg bg-white text-emerald-600 shadow-sm transition' : 'tab-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition');
-      ['today', 'events', 'calendar', 'data'].forEach(id => document.getElementById('tab-' + id).classList.toggle('hidden', id !== target));
-      if (target === 'events') renderProjects();
+      ['today', 'calendar', 'data'].forEach(id => document.getElementById('tab-' + id).classList.toggle('hidden', id !== target));
+      if (target === 'today') renderProjects();
       if (target === 'calendar') renderCalendar();
       if (target === 'data') { renderProgress(); renderRecords(); }
     }
@@ -989,8 +976,13 @@
       selectedScheduleDate = todayYMD;
       renderSchedules();
     });
-    document.getElementById('today-project-bar').addEventListener('click', () => switchMainTab('events'));
-    document.getElementById('today-projects-open-tab-btn').addEventListener('click', () => switchMainTab('events'));
+    document.getElementById('today-project-bar').addEventListener('click', () => {
+      data.todayProjectsVisible = true;
+      save();
+      renderVisibilityControls();
+      renderProjects();
+      document.getElementById('today-projects-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
 
     document.querySelectorAll('.subtab-btn').forEach(b => b.addEventListener('click', () => {
       const sub = b.dataset.subtab;
@@ -1008,6 +1000,7 @@
       const showTodayProjects = data.todayProjectsVisible === true;
       document.getElementById('today-projects-section').classList.toggle('hidden', !showTodayProjects);
       document.getElementById('today-projects-hidden-bar').classList.toggle('hidden', showTodayProjects);
+      document.getElementById('today-proj-bar-action').textContent = showTodayProjects ? '折りたたみ中 ↓' : '表示して開く ↓';
       document.getElementById('tproj-show-btn').className = showTodayProjects ? 'px-2.5 py-1 rounded-md font-medium bg-white text-emerald-700 shadow-sm' : 'px-2.5 py-1 rounded-md font-medium text-slate-600';
       document.getElementById('tproj-hide-btn').className = !showTodayProjects ? 'px-2.5 py-1 rounded-md font-medium bg-white text-slate-800 shadow-sm' : 'px-2.5 py-1 rounded-md font-medium text-slate-600';
     }
@@ -1015,10 +1008,10 @@
     document.getElementById('cd-hide-btn').addEventListener('click', (e) => { e.stopPropagation(); data.countdownVisible = false; save(); renderVisibilityControls(); });
     document.getElementById('cal-show-btn').addEventListener('click', (e) => { e.stopPropagation(); data.calendarVisible = true; save(); renderVisibilityControls(); });
     document.getElementById('cal-hide-btn').addEventListener('click', (e) => { e.stopPropagation(); data.calendarVisible = false; save(); renderVisibilityControls(); });
-    document.getElementById('tproj-show-btn').addEventListener('click', (e) => { e.stopPropagation(); data.todayProjectsVisible = true; save(); renderVisibilityControls(); });
+    document.getElementById('tproj-show-btn').addEventListener('click', (e) => { e.stopPropagation(); data.todayProjectsVisible = true; save(); renderVisibilityControls(); renderProjects(); });
     document.getElementById('tproj-hide-btn').addEventListener('click', (e) => { e.stopPropagation(); data.todayProjectsVisible = false; save(); renderVisibilityControls(); });
     document.getElementById('today-projects-toggle-btn').addEventListener('click', () => { data.todayProjectsVisible = false; save(); renderVisibilityControls(); });
-    document.getElementById('today-projects-show-btn').addEventListener('click', () => { data.todayProjectsVisible = true; save(); renderVisibilityControls(); });
+    document.getElementById('today-projects-show-btn').addEventListener('click', () => { data.todayProjectsVisible = true; save(); renderVisibilityControls(); renderProjects(); });
 
     const openModal = (id) => { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); };
     const closeModal = (id) => { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); };
@@ -1368,10 +1361,9 @@
     document.getElementById('prog-save-pages').addEventListener('click', () => { const wb = (data.workbooks[document.getElementById('prog-subject').value] || [])[currentWorkbookIdx]; if (!wb) return; wb.totalPages = Math.max(1, Math.min(300, Number(document.getElementById('prog-total-pages').value) || 50)); save(); renderProgress(); });
     document.getElementById('prog-delete-wb').addEventListener('click', () => { const sub = document.getElementById('prog-subject').value; if (data.workbooks[sub].length <= 1) return; data.workbooks[sub].splice(currentWorkbookIdx, 1); currentWorkbookIdx = 0; save(); renderProgress(); });
 
-    // テスト・課題
+    // テスト・課題（今日タブ統合）
     document.getElementById('create-project-form').addEventListener('submit', e => { e.preventDefault(); data.projects.push({ id: Date.now(), title: document.getElementById('proj-title').value.trim(), due: document.getElementById('proj-due').value, items: [] }); currentProjectIdx = data.projects.length - 1; document.getElementById('proj-title').value = ''; save(); renderProjects(); showToast('作成しました'); });
     window.selectProject = (i) => { currentProjectIdx = i; renderProjects(); };
-    window.openProjectFromToday = (i) => { currentProjectIdx = i; switchMainTab('events'); };
     window.openEditProjectModal = () => { const p = data.projects[currentProjectIdx]; if (!p) return; document.getElementById('edit-proj-title').value = p.title; document.getElementById('edit-proj-due').value = p.due; openModal('edit-project-modal'); };
     document.getElementById('cancel-edit-project').addEventListener('click', () => closeModal('edit-project-modal'));
     document.getElementById('edit-project-form').addEventListener('submit', e => { e.preventDefault(); const p = data.projects[currentProjectIdx]; if (!p) return; p.title = document.getElementById('edit-proj-title').value.trim(); p.due = document.getElementById('edit-proj-due').value; save(); renderProjects(); closeModal('edit-project-modal'); showToast('プロジェクトを更新しました'); });
@@ -1399,51 +1391,6 @@
       }
       const countEl = document.getElementById('today-projects-count');
       if (countEl) countEl.textContent = `${data.projects.length}件`;
-      const listEl = document.getElementById('today-projects-list');
-      if (!listEl) return;
-      if (!data.projects.length) {
-        listEl.innerHTML = '<p class="text-sm text-slate-400 col-span-full">テスト・課題はまだありません</p>';
-        return;
-      }
-      listEl.innerHTML = data.projects.map((proj, idx) => {
-        let d = 0, t = 0;
-        const items = proj.items || [];
-        items.forEach(it => { const st = getProjectItemStats(it); d += st.done; t += st.total; });
-        const pct = t ? Math.round((d / t) * 100) : 0;
-        const diff = calcDaysLeft(proj.due);
-        const diffLabel = diff > 0 ? `あと${diff}日` : diff === 0 ? '今日が期限' : `${Math.abs(diff)}日経過`;
-        const itemPreviewHtml = items.length
-          ? `<div class="space-y-1.5 pt-1 border-t border-slate-100">${items.slice(0, 3).map(it => {
-              const st = getProjectItemStats(it);
-              const doneAll = st.pages.length ? st.done === st.total : Boolean(it.done);
-              const subBadge = getSubjectBadgeClass(it.subject || '宿題');
-              const detailText = it.workbook && it.pages ? `${it.workbook} ${formatUnitLabel(st.wb, it.pages)} (${st.done}/${st.total})` : (it.workbook || '');
-              return `<div class="text-xs flex items-center justify-between gap-1.5 bg-slate-50 rounded-lg px-2 py-1">
-                <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="px-1.5 py-0.5 rounded font-bold shrink-0 ${subBadge}">${escapeHtml(it.subject || '宿題')}</span>
-                  <span class="${doneAll ? 'line-through text-slate-400' : 'text-slate-700 font-medium'} truncate">${escapeHtml(it.title)}</span>
-                </div>
-                <span class="text-[11px] text-slate-500 shrink-0">${escapeHtml(detailText || (doneAll ? '完了' : '未完'))}</span>
-              </div>`;
-            }).join('')}${items.length > 3 ? `<div class="text-[11px] text-indigo-600 font-medium text-right">+他${items.length - 3}件</div>` : ''}</div>`
-          : `<div class="pt-1 border-t border-slate-100 text-xs text-slate-400">課題項目なし</div>`;
-        return `<button type="button" onclick="openProjectFromToday(${idx})" class="border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/30 rounded-xl p-3 text-left space-y-2 transition flex flex-col justify-between">
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-sm text-slate-800 truncate">${escapeHtml(proj.title)}</span>
-              <span class="text-xs font-bold text-indigo-600 shrink-0">${pct}%</span>
-            </div>
-            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-              <div class="h-full bg-indigo-500 transition-all duration-300" style="width:${pct}%"></div>
-            </div>
-            <div class="flex items-center justify-between text-xs text-slate-500">
-              <span>${d}/${t}</span>
-              <span>${escapeHtml(diffLabel)}</span>
-            </div>
-          </div>
-          ${itemPreviewHtml}
-        </button>`;
-      }).join('');
     }
     function renderProjects() {
       if (currentProjectIdx >= data.projects.length) currentProjectIdx = 0;
