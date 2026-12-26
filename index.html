@@ -596,23 +596,23 @@
         <span class="text-sm font-bold text-indigo-600 shrink-0">開く →</span>
       </button>
 
-      <!-- テスト・課題一覧（中身プレビュー・表示/非表示切替） -->
+      <!-- テスト・課題一覧（初期非表示・表示/非表示切替） -->
       <div id="today-projects-anchor"></div>
-      <div id="today-projects-section" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+      <div id="today-projects-section" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <h2 class="font-bold text-base text-slate-800">テスト・課題一覧</h2>
             <span id="today-projects-count" class="text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">0件</span>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" id="today-projects-open-tab-btn" class="text-xs px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">タブで編集</button>
+            <button type="button" id="today-projects-open-tab-btn" class="text-xs px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">テスト・課題タブへ</button>
             <button type="button" id="today-projects-toggle-btn" class="text-xs px-3 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium">非表示にする</button>
           </div>
         </div>
         <div id="today-projects-list" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
       </div>
-      <div id="today-projects-hidden-bar" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 px-4 py-2.5 flex items-center justify-between text-sm text-slate-500">
-        <span>テスト・課題一覧は非表示中です</span>
+      <div id="today-projects-hidden-bar" class="bg-white rounded-2xl border border-dashed border-slate-300 px-4 py-2.5 flex items-center justify-between text-sm text-slate-500">
+        <span>テスト・課題一覧は非表示中です（最初の登録は「テスト・課題」タブ）</span>
         <button type="button" id="today-projects-show-btn" class="text-xs px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">表示する</button>
       </div>
     </section>
@@ -821,7 +821,7 @@
       unit: { unitPrefix: 'Unit ', unitSuffix: '' }, question: { unitPrefix: '問', unitSuffix: '' }
     };
     const defaultData = {
-      subjects: defaultSubjects, scheduleTypes: defaultScheduleTypes, calendarVisible: true, countdownVisible: true, todayProjectsVisible: true,
+      subjects: defaultSubjects, scheduleTypes: defaultScheduleTypes, calendarVisible: true, countdownVisible: true, todayProjectsVisible: false,
       countdowns: [
         { id: 1, title: '漢検3級', date: formatDateYMD(new Date(todayDate.getFullYear(), todayDate.getMonth() + 1, 20)), visible: true },
         { id: 2, title: '学年末テスト', date: formatDateYMD(new Date(todayDate.getFullYear() + 1, 1, 18)), visible: true }
@@ -856,7 +856,7 @@
     if (!Array.isArray(data.scheduleTypes)) data.scheduleTypes = structuredCloneSafe(defaultScheduleTypes);
     if (typeof data.calendarVisible !== 'boolean') data.calendarVisible = true;
     if (typeof data.countdownVisible !== 'boolean') data.countdownVisible = true;
-    if (typeof data.todayProjectsVisible !== 'boolean') data.todayProjectsVisible = true;
+    if (typeof data.todayProjectsVisible !== 'boolean') data.todayProjectsVisible = false;
     if (!Array.isArray(data.countdowns)) data.countdowns = [];
     if (!Array.isArray(data.projects)) data.projects = [];
 
@@ -1005,7 +1005,7 @@
       document.getElementById('calendar-section').classList.toggle('hidden', !data.calendarVisible);
       document.getElementById('cal-show-btn').className = data.calendarVisible ? 'px-2.5 py-1 rounded-md font-medium bg-white text-emerald-700 shadow-sm' : 'px-2.5 py-1 rounded-md font-medium text-slate-600';
       document.getElementById('cal-hide-btn').className = !data.calendarVisible ? 'px-2.5 py-1 rounded-md font-medium bg-white text-slate-800 shadow-sm' : 'px-2.5 py-1 rounded-md font-medium text-slate-600';
-      const showTodayProjects = data.todayProjectsVisible !== false;
+      const showTodayProjects = data.todayProjectsVisible === true;
       document.getElementById('today-projects-section').classList.toggle('hidden', !showTodayProjects);
       document.getElementById('today-projects-hidden-bar').classList.toggle('hidden', showTodayProjects);
       document.getElementById('tproj-show-btn').className = showTodayProjects ? 'px-2.5 py-1 rounded-md font-medium bg-white text-emerald-700 shadow-sm' : 'px-2.5 py-1 rounded-md font-medium text-slate-600';
