@@ -87,6 +87,11 @@
               <button type="button" id="open-room-modal" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 font-medium text-slate-700">ルーム接続・合言葉設定</button>
               <button type="button" id="open-subject-modal" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 font-medium text-slate-700">教科・カテゴリー編集・順番変更</button>
               <button type="button" id="open-countdown-modal" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 font-medium text-slate-700">カウントダウン追加・修正</button>
+              <div class="border-t border-slate-100 pt-1.5 mt-1 space-y-0.5">
+                <button type="button" id="export-backup-json-btn" class="w-full text-left px-3 py-2 rounded-xl hover:bg-emerald-50 font-medium text-emerald-700">バックアップを保存（JSON）</button>
+                <button type="button" id="import-backup-json-btn" class="w-full text-left px-3 py-2 rounded-xl hover:bg-sky-50 font-medium text-sky-700">バックアップから復元（JSON）</button>
+                <input type="file" id="import-backup-json-input" accept="application/json,.json" class="hidden" />
+              </div>
               <div class="border-t border-slate-100 pt-2 px-2 space-y-2 text-xs">
                 <div class="flex items-center justify-between px-1">
                   <span class="text-slate-600 font-medium">生活チェック</span>
@@ -2046,6 +2051,70 @@
         </div>`;
       syncProjectWorkbooks();
     }
+
+    /* バックアップ（JSON保存・復元） */
+    function exportBackupJson() {
+      const payload = {
+        app: 'studylog',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        roomId: currentRoom?.roomId || null,
+        store
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `studylog-backup-${todayYMD}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('JSONバックアップを保存しました');
+    }
+
+    async function importBackupJsonFile(file) {
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const rawStore = parsed?.store && Array.isArray(parsed.store.profiles) ? parsed.store : parsed;
+        if (!rawStore || (!Array.isArray(rawStore.profiles) && typeof rawStore !== 'object')) {
+          throw new Error('invalid backup format');
+        }
+        const ok = confirm('現在の全アカウント・学習データをJSONバックアップで上書き復元しますか？');
+        if (!ok) return;
+
+        store = normalizeRootStore(rawStore);
+        data = getActiveProfile().state;
+        ensureActiveDataShape();
+        currentWorkbookIdx = 0;
+        currentProjectId = null;
+
+        saveLocal();
+        if (sbClient && currentRoom?.roomId) {
+          setSyncStatus('保存中...', 'busy');
+          const { error } = await sbClient
+            .from('study_state')
+            .upsert({ room_id: currentRoom.roomId, payload: store, updated_at: new Date().toISOString() }, { onConflict: 'room_id' });
+          setSyncStatus(error ? 'エラー' : '同期済', error ? 'err' : 'ok');
+        }
+        renderAll();
+        showToast('バックアップから復元しました');
+      } catch (err) {
+        showToast('JSONファイルの読み込みに失敗しました');
+      }
+    }
+
+    document.getElementById('export-backup-json-btn')?.addEventListener('click', exportBackupJson);
+    const importBackupInput = document.getElementById('import-backup-json-input');
+    document.getElementById('import-backup-json-btn')?.addEventListener('click', () => {
+      importBackupInput.value = '';
+      importBackupInput.click();
+    });
+    importBackupInput?.addEventListener('change', (e) => {
+      importBackupJsonFile(e.target.files?.[0]);
+    });
 
     function renderAll() {
       enhanceTenMinuteTimeInputs();
