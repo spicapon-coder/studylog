@@ -872,7 +872,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3.5 sm:px-4 py-3">
           <div class="flex items-center gap-2 w-full sm:w-auto">
             <label for="prog-subject" class="text-xs sm:text-sm font-bold text-slate-700 shrink-0">教科を選択:</label>
-            <select id="prog-subject" class="subject-select flex-1 sm:flex-initial border-2 border-emerald-400 rounded-xl px-3 py-1.5 sm:py-2 bg-white text-sm sm:text-base font-bold text-slate-800 shadow-sm"></select>
+            <select id="prog-subject" class="subject-select flex-1 sm:flex-initial border-2 border-emerald-400 rounded-xl px-3 py-1.5 sm:py-2 bg-white text-sm sm:text-base font-bold text-slate-800 shadow-sm cursor-pointer"></select>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" id="workbook-tabs"></div>
         </div>
@@ -988,6 +988,8 @@
       unit: { unitPrefix: 'Unit ', unitSuffix: '' }, question: { unitPrefix: '問', unitSuffix: '' }
     };
 
+    function structuredCloneSafe(obj) { return JSON.parse(JSON.stringify(obj)); }
+
     function createBlankProfileState(copyMasterFrom = null) {
       const baseSubjects = copyMasterFrom?.subjects?.length ? structuredCloneSafe(copyMasterFrom.subjects) : structuredCloneSafe(defaultSubjects);
       const baseScheduleTypes = copyMasterFrom?.scheduleTypes?.length ? structuredCloneSafe(copyMasterFrom.scheduleTypes) : structuredCloneSafe(defaultScheduleTypes);
@@ -1058,8 +1060,6 @@
       ]
     };
 
-    function structuredCloneSafe(obj) { return JSON.parse(JSON.stringify(obj)); }
-
     function normalizeRootStore(raw) {
       if (raw && Array.isArray(raw.profiles) && raw.profiles.length > 0) {
         const profiles = raw.profiles.map((p, idx) => ({
@@ -1096,6 +1096,11 @@
       if (!Array.isArray(data.tasks)) data.tasks = [];
       if (!Array.isArray(data.records)) data.records = [];
       if (!Array.isArray(data.schedules)) data.schedules = [];
+      data.subjects.forEach(s => {
+        if (!Array.isArray(data.workbooks[s.name]) || !data.workbooks[s.name].length) {
+          data.workbooks[s.name] = [{ name: `${s.name}のワーク`, totalPages: 40, unitPrefix: 'P.', unitSuffix: '', progress: {}, counts: {} }];
+        }
+      });
     }
     ensureActiveDataShape();
 
@@ -1465,12 +1470,15 @@
       return subjectColorMap[found?.color] || 'bg-slate-100 text-slate-700';
     }
     function renderSubjectSelects() {
-      const names = (data.subjects || []).map(s => s.name);
+      const list = (Array.isArray(data.subjects) && data.subjects.length) ? data.subjects : defaultSubjects;
+      const names = list.map(s => s.name);
       document.querySelectorAll('.subject-select').forEach(sel => {
+        sel.disabled = false;
         const prev = sel.value;
         sel.innerHTML = names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
         if (prev && names.includes(prev)) sel.value = prev;
         else if (sel.id === 'prog-subject' && names.includes('国語')) sel.value = '国語';
+        else sel.value = names[0] || '';
       });
     }
     function openSubjectModal() { renderSubjectManageList(); openModal('subject-modal'); }
@@ -1536,7 +1544,7 @@
       ['today', 'calendar', 'data'].forEach(id => document.getElementById('tab-' + id).classList.toggle('hidden', id !== target));
       if (target === 'today') { renderTodayHabits(); renderProjects(); }
       if (target === 'calendar') renderCalendar();
-      if (target === 'data') { renderProgress(); renderRecords(); }
+      if (target === 'data') { renderSubjectSelects(); renderProgress(); renderRecords(); }
     }
     document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchMainTab(b.dataset.tab)));
     document.getElementById('today-add-sch-btn').addEventListener('click', () => { selectedScheduleDate = todayScheduleDate; openScheduleEditorModal('single'); });
@@ -1557,6 +1565,8 @@
       const sub = b.dataset.subtab;
       document.querySelectorAll('.subtab-btn').forEach(x => x.className = x.dataset.subtab === sub ? 'subtab-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-white' : 'subtab-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-200 text-slate-600');
       ['progress', 'record'].forEach(k => document.getElementById('subtab-' + k).classList.toggle('hidden', k !== sub));
+      if (sub === 'progress') { renderSubjectSelects(); renderProgress(); }
+      if (sub === 'record') { renderSubjectSelects(); syncRecordWorkbooks(); renderRecords(); }
     }));
 
     function renderVisibilityControls() {
@@ -1587,7 +1597,7 @@
     document.getElementById('cal-show-btn').addEventListener('click', (e) => { e.stopPropagation(); data.calendarVisible = true; save(); renderVisibilityControls(); });
     document.getElementById('cal-hide-btn').addEventListener('click', (e) => { e.stopPropagation(); data.calendarVisible = false; save(); renderVisibilityControls(); });
     document.getElementById('tproj-show-btn').addEventListener('click', (e) => { e.stopPropagation(); data.todayProjectsVisible = true; save(); renderVisibilityControls(); renderProjects(); });
-    document.getElementById('tproj-hide-btn').addEventListener('click', (e) => { e.stopPropagation(); data.todayProjectsVisible = false; save(); renderVisibilityControls(); });
+    document.getElementById('tproj-hide-btn').addEventListener('click', (e) => { e.stopPropagation(); data.todayProjectsVisible = false; save(); renderVisibilityControls(); renderProjects(); });
     document.getElementById('today-projects-toggle-btn').addEventListener('click', () => { data.todayProjectsVisible = false; save(); renderVisibilityControls(); });
     document.getElementById('today-projects-show-btn').addEventListener('click', () => { data.todayProjectsVisible = true; save(); renderVisibilityControls(); renderProjects(); });
 
@@ -1928,7 +1938,14 @@
     document.getElementById('edit-workbook-form').addEventListener('submit', (e) => { e.preventDefault(); const sub = document.getElementById('prog-subject').value, list = data.workbooks[sub] || [], wb = list[currentWorkbookIdx]; if (!wb) return; const newName = document.getElementById('edit-wb-name').value.trim(); if (!newName) return; if (list.some((w, i) => i !== currentWorkbookIdx && w.name === newName)) { showToast('同じ名前のワークがすでにあります'); return; } const oldName = wb.name; wb.name = newName; wb.unitPrefix = document.getElementById('edit-wb-prefix').value; wb.unitSuffix = document.getElementById('edit-wb-suffix').value; if (oldName !== newName) { (data.records || []).forEach(r => { if (r.subject === sub && r.workbook === oldName) r.workbook = newName; }); (data.tasks || []).forEach(t => { if (t.subject === sub && t.workbook === oldName) t.workbook = newName; }); (data.projects || []).forEach(p => { (p.items || []).forEach(it => { if (it.subject === sub && it.workbook === oldName) it.workbook = newName; }); }); } save(); renderAll(); closeModal('edit-workbook-modal'); showToast('ワークを更新しました'); });
 
     function renderProgress() {
-      const sub = document.getElementById('prog-subject').value, wbs = data.workbooks[sub] || []; if (currentWorkbookIdx >= wbs.length) currentWorkbookIdx = 0;
+      const progSel = document.getElementById('prog-subject');
+      if (progSel && !progSel.options.length) renderSubjectSelects();
+      const sub = progSel?.value || data.subjects?.[0]?.name || '国語';
+      if (!Array.isArray(data.workbooks[sub]) || !data.workbooks[sub].length) {
+        data.workbooks[sub] = [{ name: `${sub}のワーク`, totalPages: 40, unitPrefix: 'P.', unitSuffix: '', progress: {}, counts: {} }];
+      }
+      const wbs = data.workbooks[sub];
+      if (currentWorkbookIdx >= wbs.length) currentWorkbookIdx = 0;
       document.getElementById('workbook-tabs').innerHTML = wbs.map((w, i) => `<button onclick="selectWorkbook(${i})" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border ${i === currentWorkbookIdx ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200'}">${escapeHtml(w.name)}</button>`).join('');
       const wb = wbs[currentWorkbookIdx]; if (!wb) return;
       document.getElementById('prog-current-wb-title').textContent = `${sub}：${wb.name}`; document.getElementById('prog-total-pages').value = wb.totalPages; document.getElementById('prog-wb-count').textContent = data.records.filter(r => r.subject === sub && r.workbook === wb.name).length;
