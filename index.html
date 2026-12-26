@@ -14,24 +14,11 @@
     }
     .drag-over { outline: 2px dashed #10b981; background-color: #ecfdf5; }
 
-    /* スマホ版（639px以下）のカレンダーだけ見やすく調整 */
+    /* スマホ版（639px以下）のカレンダーだけコンパクト化（横スクロールなし） */
     @media (max-width: 639px) {
-      #calendar-scroll-wrap {
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        padding-bottom: 4px;
-      }
-      #calendar-header-row,
-      #calendar-grid {
-        min-width: 540px;
-      }
       #calendar-grid .cal-day-cell {
-        min-height: 5.5rem;
-        padding: 6px;
-      }
-      #calendar-grid .cal-sch-line {
-        font-size: 11px;
-        line-height: 1.25;
+        min-height: 3.4rem;
+        padding: 4px;
       }
     }
   </style>
@@ -772,29 +759,32 @@
               <button type="button" id="cal-next-month" class="px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 font-bold">翌月 ▶</button>
             </div>
           </div>
-          <div id="calendar-scroll-wrap">
-            <div id="calendar-header-row" class="grid grid-cols-7 gap-1 text-center text-xs sm:text-sm font-bold text-slate-500 mb-1">
-              <div class="text-rose-500">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="text-sky-600">土</div>
-            </div>
-            <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5 text-xs sm:text-sm"></div>
+          <div id="calendar-header-row" class="grid grid-cols-7 gap-1 text-center text-xs sm:text-sm font-bold text-slate-500 mb-1">
+            <div class="text-rose-500">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="text-sky-600">土</div>
           </div>
-          <p class="sm:hidden text-[11px] text-slate-400">※ スマホではカレンダーを左右にスワイプして1日分を広く見られます。</p>
+          <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5 text-xs sm:text-sm"></div>
+          <p class="sm:hidden text-[11px] text-slate-400">※ 日付をタップすると、下に予定と宿題が大きく表示されます。</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 pt-3 border-t border-slate-100">
-          <div class="border border-sky-200 bg-sky-50/40 rounded-2xl p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <h4 class="font-bold text-xs sm:text-sm text-sky-900">予定の入力・一覧（タップで編集）</h4>
-              <button type="button" id="cal-add-sch-btn" class="text-xs px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white font-bold shrink-0">＋ 予定を追加</button>
+        <!-- 選択した日の予定・宿題（スマホで大きく表示） -->
+        <div id="calendar-selected-detail" class="pt-3 border-t border-slate-100 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="selected-date-heading" class="font-bold text-base sm:text-lg text-slate-800">2026-12-26 の予定・宿題</h3>
+            <div class="flex items-center gap-2">
+              <button type="button" id="cal-add-sch-btn" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white font-bold shrink-0">＋ 予定を追加</button>
+              <button type="button" id="cal-add-task-btn" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold shrink-0">＋ 宿題・タスク</button>
             </div>
-            <div id="schedule-list" class="flex flex-wrap gap-2"></div>
           </div>
-          <div class="border border-emerald-200 bg-emerald-50/40 rounded-2xl p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <h4 class="font-bold text-xs sm:text-sm text-emerald-900">宿題・タスクの入力・一覧</h4>
-              <button type="button" id="cal-add-task-btn" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold shrink-0">＋ 宿題・タスクを追加</button>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+            <div class="border border-sky-200 bg-sky-50/40 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+              <h4 class="font-bold text-sm sm:text-base text-sky-900">予定一覧（タップで編集）</h4>
+              <div id="schedule-list" class="flex flex-col gap-2"></div>
             </div>
-            <div id="selected-date-tasks" class="space-y-1.5"></div>
+            <div class="border border-emerald-200 bg-emerald-50/40 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+              <h4 class="font-bold text-sm sm:text-base text-emerald-900">宿題・タスク一覧</h4>
+              <div id="selected-date-tasks" class="space-y-2"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -1442,10 +1432,27 @@
       document.getElementById('today-reset-day-btn').classList.toggle('hidden', isTodayView);
       const targetSch = (data.schedules || []).filter(s => (s.date || todayYMD) === todayScheduleDate).sort((a, b) => a.start.localeCompare(b.start));
       document.getElementById('today-schedule-list').innerHTML = targetSch.length ? targetSch.map(s => { const m = getScheduleTypeMeta(s.type); return `<div class="inline-flex flex-wrap items-center gap-1.5 sm:gap-2 border rounded-xl px-3 py-1.5 text-xs sm:text-sm font-medium ${m.style}"><span>${escapeHtml(s.start)}〜${escapeHtml(s.end)}</span><span>${escapeHtml(m.label)}</span><span>${escapeHtml(s.title)}</span><button type="button" onclick="openEditScheduleModal(${s.id})" class="ml-0.5 underline text-xs font-bold">編集</button></div>`; }).join('') : `<span class="text-sm text-slate-400">${isTodayView ? '今日の予定はありません' : `${todayScheduleDate}の予定はありません`}</span>`;
+
+      document.getElementById('selected-date-heading').textContent = `${selectedScheduleDate} の予定・宿題`;
       const selSch = (data.schedules || []).filter(s => (s.date || todayYMD) === selectedScheduleDate).sort((a, b) => a.start.localeCompare(b.start));
-      document.getElementById('schedule-list').innerHTML = selSch.length ? selSch.map(s => { const m = getScheduleTypeMeta(s.type); return `<div class="inline-flex flex-wrap items-center gap-1.5 sm:gap-2 border rounded-xl px-3 py-1.5 text-xs sm:text-sm font-medium ${m.style}"><span>${escapeHtml(s.start)}〜${escapeHtml(s.end)}</span><span>${escapeHtml(s.title)}</span><button type="button" onclick="openEditScheduleModal(${s.id})" class="ml-0.5 underline text-xs font-bold">編集</button><button type="button" onclick="deleteSchedule(${s.id})" class="ml-0.5 font-bold">×</button></div>`; }).join('') : '<span class="text-sm text-slate-400">予定なし</span>';
+      document.getElementById('schedule-list').innerHTML = selSch.length ? selSch.map(s => {
+        const m = getScheduleTypeMeta(s.type);
+        return `
+          <div class="flex items-center justify-between gap-2 border rounded-xl px-3.5 py-2.5 text-sm sm:text-base font-medium ${m.style}">
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold opacity-85">${escapeHtml(s.start)}〜${escapeHtml(s.end)}・${escapeHtml(m.label)}</div>
+              <div class="font-bold truncate">${escapeHtml(s.title)}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="openEditScheduleModal(${s.id})" class="px-2.5 py-1 rounded-lg bg-white/80 hover:bg-white border border-current/20 text-xs font-bold">編集</button>
+              <button type="button" onclick="deleteSchedule(${s.id})" class="px-2 py-1 text-sm font-bold">×</button>
+            </div>
+          </div>
+        `;
+      }).join('') : '<span class="text-sm text-slate-400">この日の予定はありません</span>';
+
       const selTasks = (data.tasks || []).filter(t => (t.dueDate || todayYMD) === selectedScheduleDate);
-      document.getElementById('selected-date-tasks').innerHTML = selTasks.length ? selTasks.map(t => `<div class="flex items-center justify-between gap-2 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm bg-white"><span class="${t.status === 'done' ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">[${escapeHtml(t.subject)}] ${escapeHtml(t.title)}</span><span class="text-xs text-slate-500 shrink-0">${t.status === 'done' ? '完了' : t.status === 'doing' ? '進行中' : '未着手'}</span></div>`).join('') : '<span class="text-sm text-slate-400">この日の宿題はありません</span>';
+      document.getElementById('selected-date-tasks').innerHTML = selTasks.length ? selTasks.map(t => `<div class="flex items-center justify-between gap-2 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm sm:text-base bg-white"><span class="${t.status === 'done' ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">[${escapeHtml(t.subject)}] ${escapeHtml(t.title)}</span><span class="text-xs sm:text-sm font-bold text-slate-500 shrink-0">${t.status === 'done' ? '完了' : t.status === 'doing' ? '進行中' : '未着手'}</span></div>`).join('') : '<span class="text-sm text-slate-400">この日の宿題はありません</span>';
     }
     window.deleteSchedule = (id) => { data.schedules = data.schedules.filter(s => s.id !== id); save(); renderSchedules(); renderCalendar(); };
     function renderCalendar() {
@@ -1454,12 +1461,13 @@
       (data.schedules || []).forEach(s => { const k = s.date || todayYMD; (schMap[k] = schMap[k] || []).push(s); });
       Object.values(schMap).forEach(arr => arr.sort((a, b) => (a.start || '').localeCompare(b.start || '')));
       (data.tasks || []).forEach(t => { const k = t.dueDate || todayYMD; (taskMap[k] = taskMap[k] || []).push(t); });
-      const cells = []; for (let i = 0; i < firstDay; i++) cells.push('<div class="cal-day-cell min-h-[4.25rem] sm:min-h-[5.5rem] rounded-lg bg-slate-50/60"></div>');
+      const cells = []; for (let i = 0; i < firstDay; i++) cells.push('<div class="cal-day-cell min-h-[3.4rem] sm:min-h-[5.5rem] rounded-lg bg-slate-50/60"></div>');
       for (let day = 1; day <= lastDate; day++) {
         const ymd = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`, sc = schMap[ymd] || [], tk = taskMap[ymd] || [], isSel = ymd === selectedScheduleDate, isToday = ymd === todayYMD;
-        const schLines = sc.slice(0, 3).map(s => { const meta = getScheduleTypeMeta(s.type); return `<div class="cal-sch-line flex items-center gap-1 text-[10px] sm:text-[11px] leading-tight text-slate-700 truncate"><span class="w-1.5 h-1.5 rounded-full shrink-0 ${meta.dot}"></span><span class="truncate">${escapeHtml(s.title)}</span></div>`; }).join('');
-        const extraLine = sc.length > 3 ? `<div class="text-[10px] leading-tight text-slate-400 font-medium">+${sc.length - 3}件</div>` : '';
-        cells.push(`<button type="button" onclick="setSelectedScheduleDate('${ymd}')" class="cal-day-cell min-h-[4.25rem] sm:min-h-[5.5rem] rounded-lg border p-1 sm:p-1.5 text-left flex flex-col justify-between gap-0.5 sm:gap-1 ${isSel ? 'border-emerald-500 bg-emerald-50/60 ring-1 ring-emerald-500' : 'border-slate-200 bg-white hover:bg-slate-50'}"><div class="flex items-center justify-between"><span class="font-bold ${isToday ? 'text-emerald-600' : 'text-slate-700'}">${day}</span>${tk.length ? `<span class="text-[10px] sm:text-xs bg-emerald-100 text-emerald-700 font-bold px-1 rounded">宿${tk.length}</span>` : ''}</div><div class="space-y-0.5 min-w-0">${schLines}${extraLine}</div></button>`);
+        const dotsHtml = sc.length ? `<div class="flex flex-wrap items-center gap-1 sm:hidden">${sc.slice(0, 4).map(s => `<span class="w-2 h-2 rounded-full ${getScheduleTypeMeta(s.type).dot}"></span>`).join('')}${sc.length > 4 ? '<span class="text-[9px] text-slate-400 leading-none">+</span>' : ''}</div>` : '';
+        const schLines = sc.slice(0, 3).map(s => { const meta = getScheduleTypeMeta(s.type); return `<div class="hidden sm:flex items-center gap-1 text-[11px] leading-tight text-slate-700 truncate"><span class="w-1.5 h-1.5 rounded-full shrink-0 ${meta.dot}"></span><span class="truncate">${escapeHtml(s.title)}</span></div>`; }).join('');
+        const extraLine = sc.length > 3 ? `<div class="hidden sm:block text-[10px] leading-tight text-slate-400 font-medium">+${sc.length - 3}件</div>` : '';
+        cells.push(`<button type="button" onclick="setSelectedScheduleDate('${ymd}')" class="cal-day-cell min-h-[3.4rem] sm:min-h-[5.5rem] rounded-lg border p-1 sm:p-1.5 text-left flex flex-col justify-between gap-0.5 sm:gap-1 ${isSel ? 'border-emerald-500 bg-emerald-50/60 ring-1 ring-emerald-500' : 'border-slate-200 bg-white hover:bg-slate-50'}"><div class="flex items-center justify-between"><span class="font-bold ${isToday ? 'text-emerald-600' : 'text-slate-700'}">${day}</span>${tk.length ? `<span class="text-[10px] sm:text-xs bg-emerald-100 text-emerald-700 font-bold px-1 rounded">宿${tk.length}</span>` : ''}</div>${dotsHtml}<div class="space-y-0.5 min-w-0">${schLines}${extraLine}</div></button>`);
       }
       document.getElementById('calendar-grid').innerHTML = cells.join('');
     }
